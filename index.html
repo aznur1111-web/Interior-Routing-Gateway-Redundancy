@@ -1,0 +1,1555 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#161313">
+<meta name="description" content="aznur / networking protocols lab — PART 10/51: Interior Routing & Gateway Redundancy. RIP, RIPng, IGRP, OSPFv2, OSPFv3, IS-IS, EIGRP, BFD, VRRP, HSRP, GLBP and CARP — taught from zero with interactive local simulators and engineering calculators.">
+<title>aznur / networking protocols lab — part 10</title>
+<style>
+:root{--font:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+--r:4px;--rs:3px;--rl:6px;color-scheme:dark;
+--bg:#161313;--panel:#1c1818;--panel2:#211d1d;--panel3:#211d1d;--line:#302c2c;--line2:#454040;
+--text:#f1eeee;--muted:#9a9898;--subtle:#646262;--accent:#f59e0b;--accent-h:#d97706;--accent-bg:#2b2114;
+--good:#10b981;--warn:#f59e0b;--bad:#f87171;--info:#60a5fa;
+--lab-bg:#141110;--lab-deep:#100e0e;--lab-line:#2a2620;--lab-text:#f5f5f4;--lab-muted:#a8a29e;--lab-amber:#fbbf24;
+--side:238px;--insp:270px;--head:60px;}
+:root[data-theme=light]{color-scheme:light;
+--bg:#fdfcfc;--panel:#faf8f7;--panel2:#f4f0ef;--panel3:#f4f0ef;--line:#dcd9d9;--line2:#c9c4c4;
+--text:#201d1d;--muted:#646262;--subtle:#78716c;--accent:#b45309;--accent-h:#92400e;--accent-bg:#fff5e9;
+--good:#047857;--warn:#b45309;--bad:#b91c1c;--info:#2563eb;--lab-amber:#f59e0b;}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:13.5px/1.55 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select,textarea{font:inherit;font-family:var(--font)}button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--rs)}
+a{color:var(--accent);text-decoration:none}a:hover{color:var(--accent-h);text-decoration:underline}
+h1,h2,h3,h4{font-weight:600;letter-spacing:-.01em;margin:0}.muted{color:var(--muted)}
+::selection{background:rgba(245,158,11,.28)}
+*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;height:var(--head);padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:6px;color:var(--text);min-width:0;font-size:12.5px}.brand:hover{text-decoration:none}
+.brand strong{font-weight:700;color:var(--accent)}.brand-slash{color:var(--subtle)}
+.brand-title{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.partpill{border:1px solid var(--line2);border-radius:var(--rs);padding:2px 7px;font-size:9.5px;color:var(--accent);letter-spacing:.08em;white-space:nowrap}
+.top-meta{flex:1;min-width:0;color:var(--subtle);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.06em}
+.top-actions{display:flex;align-items:center;gap:6px;flex:none}
+.top-actions label{font-size:10px;color:var(--subtle);text-transform:uppercase;letter-spacing:.1em}
+#menuBtn{display:none}
+select,.btn{border:1px solid var(--line2);background:var(--panel3);color:var(--text);border-radius:var(--r);padding:6px 10px;font-size:11.5px;line-height:1.3}
+.btn{font-weight:500;white-space:nowrap;transition:border-color .12s,color .12s,background .12s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#161313;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-h);border-color:var(--accent-h);color:#161313}
+:root[data-theme=light] .btn.primary,:root[data-theme=light] .btn.primary:hover{color:#fdfcfc}
+.btn.sm{padding:4px 8px;font-size:10.5px}.btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#layout{display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--insp);max-width:1900px;margin:0 auto;min-height:calc(100vh - var(--head))}
+aside#sidebar{position:sticky;top:var(--head);height:calc(100vh - var(--head));overflow:auto;border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+.side-title{display:flex;justify-content:space-between;align-items:center;padding:0 4px 9px;color:var(--subtle);font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.pill,.tag{border:1px solid var(--line2);border-radius:var(--rs);padding:2px 6px;font-size:9.5px;color:var(--muted);white-space:nowrap;font-weight:500}
+.tag.good{color:var(--good);border-color:color-mix(in srgb,var(--good) 40%,var(--line2))}
+.tag.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--line2))}
+.tag.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line2))}
+.tag.info{color:var(--info);border-color:color-mix(in srgb,var(--info) 40%,var(--line2))}
+.tag.hot{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line2));background:var(--accent-bg)}
+.search{display:flex;gap:6px;align-items:center;height:32px;padding:0 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel3);margin-bottom:10px;color:var(--subtle);font-size:11px}
+.search:focus-within{border-color:var(--accent)}
+.search input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font-size:11.5px;padding:0}
+.search kbd{border:1px solid var(--line);border-radius:var(--rs);padding:0 5px;font-size:9.5px;color:var(--subtle);background:var(--bg)}
+.navgroup{margin-bottom:10px}
+.navhead{padding:4px 6px 5px;color:var(--subtle);font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.navbtn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid transparent;background:transparent;padding:6px 8px;border-radius:var(--r);color:var(--muted);text-align:left;font-size:11px;min-height:29px;transition:background .1s,color .1s}
+.navbtn:hover{background:var(--panel2);color:var(--text)}
+.navbtn.on{background:var(--accent-bg);border-color:var(--line2);color:var(--text);box-shadow:inset 2px 0 0 var(--accent);font-weight:500}
+.navbtn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.navbtn b{font-size:9px;color:var(--subtle);font-weight:500}.navbtn .ok{color:var(--good)}
+.side-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.progrow{display:flex;justify-content:space-between;color:var(--subtle);font-size:9.5px;letter-spacing:.06em;margin-bottom:6px;text-transform:uppercase}
+.progrow strong{color:var(--accent);font-weight:600}
+.bar{height:4px;background:var(--panel3);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.side-actions{display:flex;gap:5px;margin-top:9px}.side-actions .btn{flex:1;padding:5px 4px;font-size:10px}
+.side-note{margin-top:8px;font-size:9.5px;color:var(--subtle);line-height:1.5}
+main{min-width:0;padding:20px 24px 44px;max-width:1080px;width:100%;margin:0 auto}
+main:focus{outline:none}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+main>*{animation:rise .26s cubic-bezier(.2,.7,.3,1) both}
+aside#inspector{position:sticky;top:var(--head);height:calc(100vh - var(--head));overflow:auto;border-left:1px solid var(--line);padding:14px 12px;background:var(--bg);min-width:0}
+.ins-title{font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--subtle);margin-bottom:9px}
+.ins-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.ins-tabs .btn{padding:4px 7px;font-size:10px}
+#insBody{font-size:10.5px;color:var(--muted);line-height:1.6}
+#insBody .kv{grid-template-columns:auto minmax(0,1fr);font-size:10px}
+#insBody .mini{padding:8px 9px;margin-bottom:7px}
+#insBody .mini h3{font-size:10px}#insBody .mini p{font-size:10px}
+#insBody pre{font-size:9.5px}
+.crumb{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--subtle);margin-bottom:12px}
+.crumb a{color:var(--subtle)}.crumb a:hover{color:var(--accent)}
+.head{padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.eyebrow{font-size:9.5px;text-transform:uppercase;letter-spacing:.14em;font-weight:600;color:var(--accent);margin-bottom:7px}
+.head h1{font-size:21px;line-height:1.22;margin-bottom:9px}
+.head p{font-size:12.5px;color:var(--muted);margin:0;max-width:800px;line-height:1.6}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
+.headact{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.panel{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);margin-bottom:12px;overflow:hidden}
+.phead{padding:12px 14px 0;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.phead h2{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.phead p{font-size:11px;color:var(--muted);margin:4px 0 0;line-height:1.55}
+.body{padding:11px 14px 14px}
+.body>p{margin:0 0 9px;font-size:12.5px;line-height:1.65;color:var(--muted)}
+.body>p:last-child{margin-bottom:0}.body strong{color:var(--text)}
+.grid{display:grid;gap:10px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mini{background:var(--panel3);border:1px solid var(--line);border-radius:var(--r);padding:10px 11px;min-width:0}
+.mini h3{font-size:11px;margin-bottom:5px;font-weight:600}.mini p{font-size:11px;color:var(--muted);margin:0;line-height:1.55}
+ul.list{margin:0;padding-left:17px;font-size:12px;color:var(--muted);line-height:1.65}ul.list li{margin-bottom:4px}
+ul.clean{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.clean li{padding:8px 10px;border:1px solid var(--line);border-left:2px solid var(--line2);border-radius:var(--r);background:var(--panel3);font-size:11.5px;line-height:1.55;color:var(--muted)}
+ul.clean li.good{border-left-color:var(--good)}ul.clean li.bad{border-left-color:var(--bad)}ul.clean li.warn{border-left-color:var(--warn)}
+ul.clean li strong{color:var(--text)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.steps li{counter-increment:s;display:flex;gap:9px;font-size:12px;color:var(--muted);line-height:1.6}
+.steps li:before{content:counter(s);flex:none;width:19px;height:19px;display:grid;place-items:center;border:1px solid var(--line2);border-radius:var(--rs);background:var(--panel3);color:var(--accent);font-size:10px;margin-top:2px}
+.notice{padding:9px 11px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:var(--r);font-size:11.5px;color:var(--muted);line-height:1.6;background:var(--panel3)}
+.notice.info{border-left-color:var(--info)}.notice.bad{border-left-color:var(--bad)}.notice.good{border-left-color:var(--good)}
+.notice strong{color:var(--text)}
+.pseudo{white-space:pre;overflow:auto;background:var(--lab-deep);color:var(--lab-text);border:1px solid var(--lab-line);border-left:2px solid var(--lab-amber);border-radius:var(--r);padding:11px 13px;font:11.5px/1.7 var(--font);margin:0}
+.codewrap{border:1px solid var(--lab-line);border-radius:var(--r);overflow:hidden;background:var(--lab-deep)}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:#1a1613;border-bottom:1px solid var(--lab-line);flex-wrap:wrap}
+.codehead .tag{border-color:var(--lab-line);color:var(--lab-muted);background:transparent}
+.codehead .btn{background:transparent;border-color:var(--lab-line);color:var(--lab-text);padding:3px 8px;font-size:10px}
+.codehead .btn:hover{border-color:var(--lab-amber);color:var(--lab-amber)}
+pre.code{margin:0;padding:12px 13px;overflow:auto;color:var(--lab-text);font:11.5px/1.65 var(--font);white-space:pre}
+.codefoot{padding:7px 10px;border-top:1px solid var(--lab-line);background:#1a1613;color:var(--lab-muted);font-size:10px;line-height:1.5}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--lab-bg);max-height:520px}
+table{border-collapse:collapse;width:100%;font-size:11px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--lab-line);text-align:left;vertical-align:top;color:var(--lab-text)}
+th{position:sticky;top:0;background:#1a1613;color:var(--lab-muted);font-size:8.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;z-index:1}
+tr:last-child td{border-bottom:0}tbody tr:hover td{background:rgba(245,158,11,.06)}
+.rowbtn{background:none;border:0;color:var(--lab-amber);padding:0;text-align:left;font-size:11px;text-decoration:underline;text-underline-offset:2px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.filters label{display:block;font-size:9px;color:var(--subtle);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:4px}
+.filters select,.filters input{width:100%;padding:6px 8px;font-size:11px;background:var(--panel3);color:var(--text);border:1px solid var(--line2);border-radius:var(--r)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line2);background:transparent;color:var(--muted);border-radius:var(--rs);padding:3px 8px;font-size:10px}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{background:var(--accent);color:#161313;border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px}
+.card{display:block;text-align:left;padding:11px 12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);color:var(--text);transition:border-color .12s,background .12s;min-width:0}
+.card:hover{border-color:var(--accent);background:var(--panel2);text-decoration:none}
+.card .n{font-size:9px;color:var(--accent);letter-spacing:.1em;font-weight:600;text-transform:uppercase}
+.card strong{display:block;font-size:12px;margin:5px 0;font-weight:600;line-height:1.35}
+.card p{font-size:10.5px;color:var(--muted);margin:0;line-height:1.5}
+.ribbon{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.ribbon span,.ribbon .chip{font-size:9px;letter-spacing:.06em;text-transform:uppercase}
+.lab{background:var(--lab-deep);border:1px solid var(--lab-line);border-radius:var(--rl);overflow:hidden}
+.labtop{display:flex;align-items:center;gap:8px;padding:8px 11px;background:var(--lab-bg);border-bottom:1px solid var(--lab-line);flex-wrap:wrap}
+.labtop .btn{background:var(--lab-deep);border-color:var(--lab-line);color:var(--lab-text);padding:4px 9px;font-size:10.5px}
+.labtop .btn:hover{border-color:var(--lab-amber);color:var(--lab-amber)}
+.labtop .btn.primary{background:var(--accent);color:#161313;border-color:var(--accent)}
+.labtop select{background:var(--lab-deep);border-color:var(--lab-line);color:var(--lab-text);padding:4px 7px;font-size:10.5px}
+.labtop .clock{margin-left:auto;font-size:10px;color:var(--lab-muted)}.labtop .clock b{color:var(--lab-amber)}
+.labstage{position:relative;background:var(--lab-deep)}
+.labstage svg{display:block;width:100%;height:auto}
+.labctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 18px;padding:12px;background:var(--lab-bg);border-top:1px solid var(--lab-line)}
+.ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ctlrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ctlrow label{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--lab-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctlrow .val{font-size:10.5px;color:var(--lab-amber);font-weight:600;white-space:nowrap}
+.ctl input[type=range]{-webkit-appearance:none;appearance:none;height:15px;background:transparent;cursor:pointer;width:100%}
+.ctl input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:#3d372f}
+.ctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-5px;border-radius:50%;background:var(--accent);border:2px solid var(--lab-deep);box-shadow:0 0 0 1.5px var(--accent)}
+.ctl input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:#3d372f}
+.ctl input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--lab-deep);box-shadow:0 0 0 1.5px var(--accent)}
+.ctl input[type=text],.ctl input[type=number],.ctl select,.ctl textarea{background:var(--lab-deep);border:1px solid var(--lab-line);color:var(--lab-text);border-radius:var(--r);padding:5px 7px;font-size:11px;width:100%}
+.ctl .chk{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--lab-text);flex-wrap:wrap}
+.labout{padding:11px 12px;background:var(--lab-bg);border-top:1px solid var(--lab-line);color:var(--lab-text);font-size:11px;line-height:1.6;overflow-wrap:anywhere;max-height:340px;overflow:auto}
+.labout b{color:var(--lab-amber)}
+.log{max-height:190px;overflow:auto;padding:9px 11px;background:var(--lab-deep);border-top:1px solid var(--lab-line);font-size:10.5px;line-height:1.6;color:var(--lab-muted)}
+.log div{padding:1px 0}.log .loss{color:var(--bad)}.log .ok{color:var(--good)}.log .warn{color:var(--lab-amber)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font-size:11px}
+.kv dt{color:var(--subtle)}.kv dd{margin:0;color:var(--text);overflow-wrap:anywhere}
+.quiz{border:1px solid var(--line);border-radius:var(--r);background:var(--panel3);padding:11px 12px;margin-bottom:8px}
+.quiz summary{cursor:pointer;font-size:12px;font-weight:600;list-style:none;display:flex;gap:8px;align-items:flex-start}
+.quiz summary::-webkit-details-marker{display:none}
+.quiz summary:before{content:"?";flex:none;width:18px;height:18px;display:grid;place-items:center;border:1px solid var(--line2);border-radius:var(--rs);color:var(--accent);font-size:10px}
+.quiz[open] summary:before{content:"✓";color:var(--good)}
+.quiz .ans{margin-top:9px;font-size:11.5px;color:var(--muted);line-height:1.65}.quiz .ans b{color:var(--good)}
+.qz{border:1px solid var(--line);border-radius:var(--r);background:var(--panel3);padding:10px 12px;margin-bottom:8px}
+.qz .qq{font-size:12px;font-weight:600;margin-bottom:7px}
+.qzopt{display:block;width:100%;text-align:left;border:1px solid var(--line2);background:var(--panel);color:var(--text);border-radius:var(--r);padding:6px 9px;font-size:11.5px;margin-bottom:5px;line-height:1.5}
+.qzopt:hover{border-color:var(--accent)}
+.qzopt.ok{border-color:var(--good);color:var(--good)}
+.qzopt.bad{border-color:var(--bad);color:var(--bad)}
+.qzopt:disabled{cursor:default;opacity:.9}
+.qzfb{font-size:11px;line-height:1.6;color:var(--muted);margin-top:5px}
+.qzfb b.y{color:var(--good)}.qzfb b.n{color:var(--bad)}
+.qzscore{font-size:11px;color:var(--muted);margin-bottom:8px}.qzscore b{color:var(--accent)}
+.dcap{font-size:10.5px;color:var(--subtle);line-height:1.55;padding:7px 10px;border-top:1px solid var(--lab-line);background:var(--lab-bg)}
+.dgbox{border:1px solid var(--lab-line);border-radius:var(--r);overflow:hidden;background:var(--lab-deep)}
+.dgbox svg{display:block;width:100%;height:auto}
+.timeline{display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:11px;padding:9px 0;border-bottom:1px solid var(--line)}
+.tl:last-child{border-bottom:0}.tl .yr{font-size:11px;color:var(--accent);font-weight:600}
+.tl .ev{font-size:11.5px;color:var(--muted);line-height:1.6}
+.footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;font-size:10px;color:var(--subtle);border-top:1px solid var(--line);letter-spacing:.08em;text-transform:uppercase;max-width:1900px;margin:0 auto}
+.toast{position:fixed;z-index:99;bottom:16px;left:50%;transform:translate(-50%,10px);opacity:0;pointer-events:none;background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--accent);border-radius:var(--r);padding:9px 13px;font-size:11.5px;color:var(--text);box-shadow:0 4px 20px rgba(0,0,0,.3);transition:opacity .14s,transform .14s;max-width:calc(100vw - 30px)}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.modal-bg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
+.modal-bg[hidden]{display:none}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:var(--rl);max-width:470px;width:100%;padding:17px;max-height:86vh;overflow:auto}
+.modal h2{font-size:11.5px;margin-bottom:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.1em}
+.modal p{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 11px}
+.kbdrow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.kbdrow kbd{border:1px solid var(--line2);border-radius:var(--rs);background:var(--panel3);color:var(--text);padding:1px 7px;font-size:10.5px}
+.modalact{display:flex;gap:8px;justify-content:flex-end;margin-top:13px}
+.empty{padding:20px 10px;text-align:center;color:var(--subtle);font-size:11.5px}
+@media(max-width:1400px){#layout{grid-template-columns:var(--side) minmax(0,1fr)}aside#inspector{display:none}}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+.topbar{height:auto;min-height:var(--head);flex-wrap:wrap;gap:9px;padding:9px 13px}
+.top-meta{display:none}.top-actions{margin-left:auto}.top-actions label{display:none}
+#menuBtn{display:inline-grid;place-items:center}
+#layout{display:block}
+aside#sidebar{position:fixed;top:0;left:-268px;z-index:40;width:238px;height:100vh;transition:left .18s;box-shadow:0 0 40px rgba(0,0,0,.45)}
+aside#sidebar.open{left:0}
+main{padding:16px 13px 34px}
+.g2,.g3,.g4{grid-template-columns:1fr}
+.head h1{font-size:19px}.tl{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{
+.topbar,aside,.headact,.labtop,.labctl,.btn,.toast,.modal-bg,.search,.ribbon,.footer{display:none!important}
+#layout{display:block}main{padding:0;max-width:none}
+.panel,.card,.mini{break-inside:avoid;background:#fff!important;border-color:#ccc!important;color:#111!important}
+.body>p,.mini p,ul.list,ul.clean li,.head p,.crumb{color:#111!important}
+.pseudo,pre.code,.tablewrap,table,th,td,.labout,.log,.dgbox,.dcap{background:#fff!important;color:#111!important;border-color:#ccc!important}
+body{background:#fff;color:#111}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+<button class="btn sm" id="menuBtn" type="button" aria-label="Toggle navigation">☰</button>
+<a class="brand" href="#overview"><strong>aznur</strong><span class="brand-slash">/</span><span class="brand-title">networking protocols lab</span></a>
+<span class="partpill">PART 10 / 51</span>
+<div class="top-meta">ROUTING INSIDE ONE ORGANIZATION PLUS FIRST-HOP FAILOVER · ENTERPRISE · CAMPUS · ISP INTERNAL ROUTING</div>
+<div class="top-actions">
+<label for="themeSel">Theme</label>
+<select id="themeSel" aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+<button class="btn sm" id="helpBtn" type="button" aria-label="Keyboard shortcuts">?</button>
+<button class="btn sm" id="printBtn" type="button">Print</button>
+<button class="btn sm" id="exportBtn" type="button">Export</button>
+<button class="btn sm" id="importBtn" type="button">Import</button>
+<button class="btn sm" id="resetBtn" type="button">Reset</button>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+</div>
+</header>
+<div id="layout">
+<aside id="sidebar" aria-label="Curriculum navigation">
+<div class="side-title"><span>Curriculum · Interior Routing &amp; Redundancy</span><span class="pill" id="countPill">12</span></div>
+<div class="search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search lessons…" aria-label="Search lessons"><kbd>/</kbd></div>
+<nav id="navHost" aria-label="Lessons and sections"></nav>
+<div class="side-foot">
+<div class="progrow"><span>Progress</span><strong id="progText">0 / 14</strong></div>
+<div class="bar" id="progBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="progFill" style="width:0"></i></div>
+<div class="side-actions"><button class="btn" id="bmBtn" type="button">Bookmarks</button><button class="btn" id="ovBtn" type="button">Overview</button></div>
+<p class="side-note" id="storeNote">Everything runs locally. No network calls, no analytics, no device access. Progress is local to this browser and device, not synced.</p>
+</div>
+</aside>
+<main id="main" tabindex="-1"></main>
+<aside id="inspector" aria-label="Context inspector">
+<div class="ins-title">Context Inspector</div>
+<div class="ins-tabs" id="insTabs">
+<button class="btn on" type="button" data-ins="p">Protocol</button>
+<button class="btn" type="button" data-ins="s">Sim</button>
+<button class="btn" type="button" data-ins="r">Related</button>
+<button class="btn" type="button" data-ins="n">Notes</button>
+</div>
+<div id="insBody"></div>
+</aside>
+</div>
+<footer class="footer"><span>AZNUR / NETWORKING PROTOCOLS LAB</span><span>PART 10 / 51</span><span>LOCAL-FIRST EDUCATIONAL WORKSPACE</span></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-bg" id="modalBg" hidden>
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<h2 id="modalTitle"></h2><div id="modalBody"></div><div class="modalact" id="modalAct"></div>
+</div>
+</div>
+<noscript><div style="max-width:640px;margin:40px auto;padding:20px;font-family:monospace">This lab needs JavaScript. Every lesson and simulation runs locally in your browser — nothing is sent anywhere and no real router is contacted.</div></noscript>
+<script>
+(()=>{ 'use strict';
+/* ============ 1 · helpers ============ */
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const nf=(v,d=2)=>Number.isFinite(v)?Number(v.toFixed(d)).toLocaleString(undefined,{maximumFractionDigits:d}):'—';
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function download(name,text,type){const b=new Blob([text],{type:type||'text/plain'}),u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),800);}
+function copyText(t,msg){const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg);}catch(e){toast('Copy failed');}ta.remove();};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast(msg),fb);else fb();}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+/* ============ 2 · state + storage (local only) ============ */
+const KEY='aznurIgp_v1';
+let storeOK=true;
+try{localStorage.setItem('__azt','1');localStorage.removeItem('__azt');}catch(e){storeOK=false;}
+const state={theme:'system',lesson:'rip',done:new Set(),marks:new Set(),opened:new Set(),quiz:{},notes:'',ins:'p',route:'overview',sim:{}};
+let saveTimer=null;
+function saveNow(){if(!storeOK)return;try{localStorage.setItem(KEY,JSON.stringify({v:1,theme:state.theme,lesson:state.lesson,done:[...state.done],marks:[...state.marks],opened:[...state.opened],quiz:state.quiz,notes:state.notes,ins:state.ins,route:state.route,sim:state.sim}));}catch(e){}}
+function save(){if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,250);}
+function load(){if(!storeOK)return;try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d||d.v!==1)return;
+state.theme=['system','light','dark'].includes(d.theme)?d.theme:'system';
+state.lesson=typeof d.lesson==='string'?d.lesson:'rip';
+state.done=new Set((d.done||[]).filter(x=>typeof x==='string'));
+state.marks=new Set((d.marks||[]).filter(x=>typeof x==='string'));
+state.opened=new Set((d.opened||[]).filter(x=>typeof x==='string'));
+state.quiz=d.quiz&&typeof d.quiz==='object'?d.quiz:{};
+state.notes=typeof d.notes==='string'?d.notes.slice(0,60000):'';
+state.ins=['p','s','r','n'].includes(d.ins)?d.ins:'p';
+state.route=typeof d.route==='string'?d.route:'overview';
+state.sim=d.sim&&typeof d.sim==='object'?d.sim:{};}catch(e){}}
+let toastTimer=null,lastFocus=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400);}
+function modal(title,html,actions){lastFocus=document.activeElement;$('modalTitle').textContent=title;$('modalBody').innerHTML=html;
+const a=$('modalAct');a.textContent='';actions.forEach(x=>{const b=el('button','btn'+(x.primary?' primary':''),esc(x.label));b.type='button';b.onclick=()=>{closeModal();if(x.fn)x.fn();};a.appendChild(b);});
+$('modalBg').hidden=false;const f=a.querySelector('button');if(f)f.focus();}
+function closeModal(){$('modalBg').hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});}
+function confirmDo(msg,fn,label){modal('Please confirm','<p>'+esc(msg)+'</p>',[{label:'Cancel'},{label:label||'Confirm',primary:true,fn}]);}
+function applyTheme(){const p=state.theme;const t=p==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):p;
+document.documentElement.dataset.theme=t;$('themeSel').value=p;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#fdfcfc':'#161313';}
+/* ============ 3 · workbook metadata (preserved exactly) ============ */
+const GROUP_NAME='10. Interior Routing & Gateway Redundancy';
+const GROUP_DESC='Routing inside one organization plus first-hop failover';
+const GROUP_BEST='Enterprise, campus and ISP internal routing';
+const GROUP_NEW=1;
+const CAT='Routing & Path Control';
+const PROTOCOL_DATA={
+rip:{name:'RIP',cat:CAT,layer:'L3/7',fn:'Simple distance-vector routing',best:'Tiny or legacy networks',status:'Legacy',nw:false,tech:{fam:'Distance vector',ip:'IPv4',metric:'Hop count (max 15, 16 = unreachable)',tr:'UDP 520 (RIPv1 broadcast, RIPv2 multicast 224.0.0.9)',msg:'Request / Response',timers:'Update 30 s, invalid 180 s, holddown 180 s, flush 240 s (typical)',sec:'RIPv2 plaintext or MD5; RIPv1 none',rfc:'RFC 1058 / 2453 / 4822'}},
+ripng:{name:'RIPng',cat:CAT,layer:'L3/7',fn:'RIP for IPv6',best:'Tiny IPv6 networks',status:'Legacy',nw:false,tech:{fam:'Distance vector',ip:'IPv6',metric:'Hop count (max 15, 16 = unreachable)',tr:'UDP 521, ff02::9, link-local source',msg:'Request / Response (IPv6 entries)',timers:'Update ~30 s, timeout 180 s, garbage 120 s',sec:'No native auth; IPsec expected',rfc:'RFC 2080'}},
+igrp:{name:'IGRP',cat:CAT,layer:'L3',fn:'Cisco distance-vector routing',best:'Historical Cisco networks',status:'Legacy',nw:true,tech:{fam:'Distance vector (composite)',ip:'IPv4 classful',metric:'Bandwidth + delay default (K1=K3=1)',tr:'IP protocol 9',msg:'Periodic full updates ~90 s',timers:'Update 90 s, invalid 270 s, flush 630 s',sec:'None',rfc:'Cisco proprietary; removed from IOS; superseded by EIGRP'}},
+ospfv2:{name:'OSPFv2',cat:CAT,layer:'L3',fn:'Link-state interior routing',best:'Enterprise and campus IPv4',status:'Current',nw:false,tech:{fam:'Link state (SPF)',ip:'IPv4',metric:'Cost = ref-bw / iface-bw (min 1)',tr:'IP proto 89; 224.0.0.5/6',msg:'Hello, DBD, LSR, LSU, LSAck',timers:'Hello 10 / Dead 40 s (broadcast)',sec:'Null / plaintext / MD5 / SHA',rfc:'RFC 2328, 5709'}},
+ospfv3:{name:'OSPFv3',cat:CAT,layer:'L3',fn:'Link-state routing for IPv6',best:'Enterprise IPv6',status:'Current',nw:false,tech:{fam:'Link state (SPF)',ip:'IPv6 (AF can carry IPv4)',metric:'Cost',tr:'IP proto 89 over IPv6; ff02::5/6',msg:'Hello/DBD/LSR/LSU/LSAck; Link & Prefix LSAs',timers:'Hello 10 / Dead 40 s',sec:'IPsec or RFC 7166 trailer',rfc:'RFC 5340, 5838, 7166'}},
+isis:{name:'IS-IS',cat:CAT,layer:'L3',fn:'Link-state interior routing',best:'ISP backbones, datacenter underlays',status:'Current',nw:false,tech:{fam:'Link state (SPF)',ip:'IPv4 + IPv6 (TLVs)',metric:'Wide 24-bit link / 32-bit path',tr:'Directly on L2 (CLNS)',msg:'IIH, LSP, CSNP, PSNP',timers:'Hello ~10 s (DIS 3.3 s)',sec:'Hello/LSP/SNP auth (HMAC-MD5)',rfc:'ISO 10589; RFC 1195, 5305, 5308'}},
+eigrp:{name:'EIGRP',cat:CAT,layer:'L3',fn:'Advanced distance-vector routing',best:'Cisco-centric enterprises',status:'Proprietary',nw:false,tech:{fam:'Advanced DV (DUAL)',ip:'IPv4 + IPv6',metric:'Bandwidth + delay (wide 64-bit)',tr:'IP proto 88; 224.0.0.10 / ff02::a',msg:'Hello, Update, Query, Reply, ACK (RTP)',timers:'Hello 5 / Hold 15 s',sec:'MD5 / SHA-256',rfc:'Cisco; informational RFC 7868'}},
+bfd:{name:'BFD',cat:CAT,layer:'L3',fn:'Sub-second failure detection',best:'Triggering fast reroute',status:'Current',nw:false,tech:{fam:'Failure detection (not routing)',ip:'IPv4 + IPv6',metric:'Detect = multiplier × negotiated interval',tr:'UDP 3784 / 4784 / 3785',msg:'Control; optional Echo',timers:'Negotiated tx/rx × multiplier',sec:'Optional simple/MD5/SHA1',rfc:'RFC 5880–5885, 7130'}},
+vrrp:{name:'VRRP',cat:CAT,layer:'L3',fn:'Open-standard gateway redundancy',best:'First-hop high availability',status:'Current',nw:false,tech:{fam:'First-hop redundancy',ip:'IPv4 + IPv6 (v3)',metric:'Priority 1–254 (255 owner)',tr:'IP proto 112; 224.0.0.18 / ff02::12',msg:'ADVERTISEMENT',timers:'Adv 1 s; master-down ≈ 3×adv+skew',sec:'v3 none (LAN security / TTL 255)',rfc:'RFC 2338 → 3768 → 5798'}},
+hsrp:{name:'HSRP',cat:CAT,layer:'L3',fn:'Cisco gateway redundancy',best:'Cisco first-hop redundancy',status:'Proprietary',nw:false,tech:{fam:'First-hop redundancy',ip:'IPv4 + IPv6',metric:'Priority (default 100)',tr:'UDP 1985 / 2029; 224.0.0.2 / 224.0.0.102',msg:'Hello, Coup, Resign',timers:'Hello 3 / Hold 10 s',sec:'Plaintext / MD5',rfc:'Cisco; RFC 2281 informational'}},
+glbp:{name:'GLBP',cat:CAT,layer:'L3',fn:'Cisco gateway load balancing',best:'Cisco first-hop load sharing',status:'Proprietary',nw:false,tech:{fam:'FHRP + load distribution',ip:'IPv4',metric:'AVG priority; AVF weighting',tr:'UDP 3222; 224.0.0.102',msg:'Hellos; AVG ARP replies',timers:'Hello 3 / Hold 10 s',sec:'Plaintext / MD5',rfc:'Cisco; no RFC'}},
+carp:{name:'CARP (Common Address Redundancy)',cat:CAT,layer:'L3',fn:'Open-source gateway redundancy',best:'OpenBSD and pfSense firewalls',status:'Niche',nw:false,tech:{fam:'First-hop redundancy',ip:'IPv4 + IPv6',metric:'advbase + advskew',tr:'IP proto 112; 224.0.0.18 / ff02::12',msg:'CARP advertisements (VHID)',timers:'advbase + advskew',sec:'HMAC-SHA1',rfc:'OpenBSD (2003); pfsync is separate'}}
+};
+const ORDER=['rip','ripng','igrp','ospfv2','ospfv3','isis','eigrp','bfd','vrrp','hsrp','glbp','carp'];
+const SEQUENCE_DATA=[
+['A','Distance-vector routing foundations',['rip','ripng','igrp'],'Routing tables, hop/composite metrics, loops and count-to-infinity, split horizon and poisoning.'],
+['B','Link-state routing',['ospfv2','ospfv3','isis'],'Flooding, LSDB, SPF, areas vs levels, adjacencies and convergence.'],
+['C','Advanced distance-vector routing',['eigrp'],'DUAL, feasibility condition, successors and queries.'],
+['D','Failure detection and fast convergence',['bfd'],'BFD detects; routing protocols recalculate. Detection ≠ convergence.'],
+['E','First-hop gateway redundancy',['vrrp','hsrp','glbp','carp'],'Virtual IP/MAC, elections, failover, failback and load distribution.'],
+['F','Complete enterprise high availability',['lab/integrated','quiz'],'Combine IGP + BFD + FHRP; finish the integrated lab and final assessment.']
+];
+const ACTIVITIES=['lab/integrated','quiz'];
+const TOTAL_ITEMS=ORDER.length+ACTIVITIES.length;
+const ACT_NAME={'lab/integrated':'Integrated enterprise lab','quiz':'Final assessment'};
+const STATUS_CLS={Current:'good',Legacy:'warn',Proprietary:'info',Niche:''};
+const DIFFS=['FOUNDATION','INTERMEDIATE','ADVANCED','ENGINEERING'];
+/* ============ 4 · LESSON_DATA ============ */
+const LESSONS={};
+LESSONS.rip={n:'01',sec:'A',t:'RIP',diff:1,min:14,kind:'A classic distance-vector IPv4 routing protocol',
+one:'RIP routers periodically tell their neighbours their whole routing table; each router keeps the route with the fewest hops.',
+problem:'Routers need to learn which destinations exist and which neighbour is the next hop. RIP solves this with a very small protocol: advertise your distances, add one hop, keep the shortest.',
+history:'RIPv1 (RFC 1058, 1988) grew from the Xerox/Unix routed daemon. RIPv2 (RFC 2453, 1998) added subnet masks, multicast and authentication. Kept for tiny or legacy networks; workbook classifies it Legacy.',
+arch:'RIP is an application-layer process (UDP 520) that builds the IPv4 routing table — hence the workbook L3/7 label: it serves L3 routing but runs over L7 UDP. RIPv1 broadcasts (classful); RIPv2 multicasts 224.0.0.9 (classless).',
+role:'Interior gateway protocol (IGP): distributes IPv4 reachability inside one AS. It populates the RIB, which feeds the FIB; it does not forward packets itself.',
+devices:[['RIP router','Runs the RIP process.'],['Neighbour','Adjacent RIP router on a shared subnet.'],['RIB','Destination, next hop, metric, timers.'],['FIB','Forwarding table used to switch packets.']],
+control:'Every ~30 s a router sends a Response with its routes. A receiver adds 1 hop and compares. Better → install; same neighbour → refresh; worse → ignore (unless poisoned). RIPv2 triggered updates send changes immediately.',
+packets:'Request and Response (up to 25 entries: family, address, mask (v2), next hop (v2), metric 1–16). Metric 16 = unreachable.',
+pkt:'RIPv2 entry\n| Family | Route Tag |\n| IPv4 Address |\n| Subnet Mask (v2) |\n| Next Hop (v2) |\n| Metric 1..16 |',
+neighbor:'Connectionless — no formal adjacency. Routes invalidate after ~180 s, holddown, then flush (~240 s).',
+metric:'Hop count only; max 15 usable, 16 = infinity. Ignores bandwidth, so a 2-hop slow path beats a 3-hop fast path.',
+worked:'A—B—C: C advertises X metric 1; B installs 2 via C; A installs 3 via B. A 16-hop path is unreachable.',
+states:['Valid','Refreshed','Invalid','Holddown','Flushed','Poisoned (16)'],
+stateNote:'Routes age by timers, not explicit goodbye. Poisoning advertises 16 to kill a route fast.',
+failure:'Failure noticed when updates stop (slow) or a poison arrives. Count-to-infinity can bounce a dead route to 16; split horizon, poison reverse and holddown limit it.',
+convergence:'Slow (tens of seconds to minutes). Fine for tiny networks, poor at scale.',
+security:'RIPv1 none; RIPv2 plaintext/MD5. Anyone on the subnet can inject routes if auth is off. Enable MD5; don\'t run RIP on untrusted LANs.',
+good:['Trivial to configure.','Tiny footprint.','Works on very small networks.'],
+bad:['15-hop limit.','Hop count ignores bandwidth.','Slow convergence; count-to-infinity.','Periodic full-table waste.'],
+apps:[['Small office','A handful of routers.'],['Legacy gear','Old devices that only speak RIP.'],['Teaching','Clear DV illustration.']],
+compare:'Unlike OSPF/IS-IS (full topology + SPF), RIP knows only neighbour distances. Unlike EIGRP, no feasibility condition. RIPng is the IPv6 sibling.',
+trouble:['Route missing: enable RIP on both interfaces; match version.','Check mask agreement (v1 classful).','Verify no passive-interface/ACL blocks UDP 520.','Metric 16 = poisoned.','Check split horizon.'],
+viz:{tool:'dv',preset:'rip',note:'Distance-vector lab in RIP mode: hop metrics capped at 16, split horizon/poison toggles, count-to-infinity.'},
+quiz:[
+{q:'RIP chooses the best route by…',o:['Bandwidth','Fewest hops','Lowest delay'],c:1,x:'Hop count only.'},
+{q:'Metric 16 means…',o:['Usable 16 hops','Unreachable (infinity)','Backup'],c:1,x:'15 max usable.'},
+{q:'Split horizon…',o:['Splits traffic','Never re-advertises out the learning interface','Doubles metric'],c:1,x:'Prevents 2-router loops.'},
+{q:'Count-to-infinity is…',o:['Fast convergence','A loop climbing to 16','Security'],c:1,x:'DV weakness bounded by 16.'},
+{q:'RIPv2 adds…',o:['Hop count','Masks + authentication','Removes hop limit'],c:1,x:'Classless + auth; limit stays.'}],
+gloss:[['Distance vector','Neighbour-reported distances.'],['Hop count','Routers crossed.'],['Split horizon','Don\'t re-advertise out learning interface.'],['Poison reverse','Advertise learned route back as unreachable.']],
+refs:[['RFC 1058 — RIPv1','https://www.rfc-editor.org/rfc/rfc1058'],['RFC 2453 — RIPv2','https://www.rfc-editor.org/rfc/rfc2453'],['RFC 4822 — RIPv2 auth','https://www.rfc-editor.org/rfc/rfc4822']],
+rel:['ripng','igrp','eigrp']};
+LESSONS.ripng={n:'02',sec:'A',t:'RIPng',diff:2,min:12,kind:'RIP for IPv6 — a separate protocol',
+one:'RIPng carries IPv6 prefixes with the same hop-count distance-vector logic, using UDP 521 and link-local multicast.',
+problem:'IPv6 needs an IGP too. RIPng (RFC 2080) is a distinct protocol, not RIPv2 with longer addresses.',
+history:'RFC 2080 (1997). Legacy; OSPFv3/IS-IS/EIGRP-for-IPv6 preferred at scale.',
+arch:'IPv6 UDP 521, multicast ff02::9, link-local sources. Entries carry prefix + length + metric. No IPv4-style mask field.',
+role:'IPv6 IGP; separate process/table from IPv4 RIP.',
+devices:[['RIPng router','IPv6 RIP process.'],['IPv6 neighbour','On-link router.'],['IPv6 RIB','Prefix, link-local next hop, metric.']],
+control:'Periodic Responses (~30 s + jitter). Next hop is link-local (or :: = sender). Add 1 hop. Split horizon, poison reverse, triggered updates.',
+packets:'Request/Response with IPv6 prefix (16 B), tag, prefix length, metric. No auth field.',
+neighbor:'Connectionless, link-local. Timeout ~180 s, garbage ~120 s.',
+metric:'Hop count, max 15, 16 unreachable.',
+worked:'R1—R2—R3: R3 advertises 2001:db8:3::/64 metric 1; R2 installs 2; R1 installs 3.',
+states:['Valid','Timeout','Garbage-collect','Poisoned'],
+stateNote:'Next hop always on-link link-local.',
+failure:'Same count-to-infinity and slow timers as RIP.',
+convergence:'Slow, timer-driven; small networks only.',
+security:'No native auth; RFC 2080 expected IPsec. Many implementations lack it — trusted links only.',
+good:['Simple IPv6 IGP.','Familiar DV model.','Low overhead.'],
+bad:['No native auth.','15-hop limit.','Slow convergence.','Legacy.'],
+apps:[['Small IPv6 lab','A few routers.'],['Legacy IPv6 gear','Only RIPng.'],['Teaching','Compare with OSPFv3.']],
+compare:'RIPng ≠ RIPv2: port 521, ff02::9, different entries, no auth. OSPFv3 is the link-state IPv6 alternative.',
+trouble:['No routes: enable IPv6 unicast-routing + RIPng per interface.','Check link-local reachability / ff02::9.','Match process names.','No auth field exists.'],
+viz:{tool:'dv',preset:'rip',note:'Use the DV lab (RIP hop semantics); read metrics as IPv6 prefixes — behaviour identical.'},
+quiz:[
+{q:'RIPng uses…',o:['UDP 520','UDP 521 + ff02::9','TCP 179'],c:1,x:'Port 521.'},
+{q:'Next hops are…',o:['Global IPv6','Link-local','IPv4-mapped'],c:1,x:'On-link link-local.'},
+{q:'Auth is…',o:['MD5 in-protocol','None native; IPsec expected','SHA-256'],c:1,x:'No auth field.'},
+{q:'RIPng is…',o:['RIPv2 widened','A separate IPv6 protocol','Link-state'],c:1,x:'Distinct protocol.'},
+{q:'Max usable metric…',o:['15','16','255'],c:0,x:'15 usable.'}],
+gloss:[['Link-local','fe80::/10.'],['ff02::9','RIPng multicast.'],['Prefix length','IPv6 classless.']],
+refs:[['RFC 2080 — RIPng','https://www.rfc-editor.org/rfc/rfc2080']],
+rel:['rip','ospfv3','isis']};
+LESSONS.igrp={n:'03',sec:'A',t:'IGRP',diff:2,min:12,kind:'Historical Cisco distance-vector with composite metric',
+one:'IGRP was Cisco\'s distance-vector IGP using a composite metric (bandwidth + delay); obsolete, superseded by EIGRP.',
+problem:'RIP ignores link speed and has a 15-hop limit. IGRP added a composite metric and larger diameter for Cisco-only networks.',
+history:'Cisco proprietary (~1984–86), classful IPv4, IP protocol 9. Superseded by EIGRP (1993), removed from IOS ~12.2(13)T era. Workbook: NEW (newly added) + Legacy. NOT a modern choice.',
+arch:'Distance-vector, classful, Cisco-only. Full updates ~90 s. Composite metric from bandwidth, delay, optionally reliability/load (MTU carried, unused).',
+role:'Historical IPv4 IGP; no IPv6. Replaced by EIGRP.',
+devices:[['IGRP router','Historical Cisco router.'],['Composite metric','Bandwidth + delay (K1=K3=1).'],['AS number','Process identifier.']],
+control:'Updates ~90 s; invalid 270 s, holddown 280 s, flush 630 s. Split horizon/poison. Max hops default 100 (to 255).',
+packets:'Update entries carry delay, bandwidth, reliability, load, MTU, hop count. No auth.',
+neighbor:'Connectionless, neighbour-based; no reliability layer.',
+metric:'Default K1=K3=1 → bandwidth + delay. Bandwidth = slowest link; delay = sum.',
+worked:'Path A 100 Mbps/100 µs vs Path B 10 Mbps/10 µs: IGRP weighs both, RIP only hops.',
+states:['Valid','Invalid','Holddown','Flushed'],
+stateNote:'Timer-driven like RIP, longer periods.',
+failure:'Count-to-infinity possible; larger diameter = longer worst case.',
+convergence:'Slow (90 s). EIGRP fixed this with DUAL.',
+security:'No auth; classful; obsolete. Do not deploy.',
+good:['Metric considered bandwidth/delay.','Larger diameter than RIP.'],
+bad:['Obsolete, removed.','Classful, no VLSM.','Cisco-only, no auth.','Slow; superseded.'],
+apps:[['Historical study','Why EIGRP was built.'],['Legacy migration','Recognise then migrate.']],
+compare:'IGRP → EIGRP: same metric idea, but EIGRP adds DUAL, triggered updates, VLSM, IPv6.',
+trouble:['If seen today, migrate to EIGRP/OSPF.','Match AS number.','Classful — VLSM breaks it.','No auth exists.'],
+viz:{tool:'dv',preset:'composite',note:'DV lab in composite mode illustrates IGRP-style bandwidth+delay weighting (educational).'},
+quiz:[
+{q:'Default metric uses…',o:['Hop count','Bandwidth + delay','Only reliability'],c:1,x:'K1=K3=1.'},
+{q:'IGRP is…',o:['Open standard','Cisco proprietary, obsolete','Link-state'],c:1,x:'Removed from IOS.'},
+{q:'Superseded by…',o:['RIPv2','EIGRP','OSPF'],c:1,x:'EIGRP.'},
+{q:'VLSM…',o:['Yes','No, classful','With auth'],c:1,x:'Classful.'},
+{q:'NEW flag means…',o:['Newly invented','Newly added to workbook','Recommended'],c:1,x:'Workbook inclusion.'}],
+gloss:[['Composite metric','Weighted components.'],['K-values','Weights K1..K5.'],['Classful','No mask carried.']],
+refs:[['Cisco EIGRP/IGRP history','https://www.cisco.com/c/en/us/support/docs/ip/enhanced-interior-gateway-routing-protocol-eigrp/16406-eigrp-toc.html'],['RFC 7868 — EIGRP','https://www.rfc-editor.org/rfc/rfc7868']],
+rel:['eigrp','rip','ospfv2']};
+LESSONS.ospfv2={n:'04',sec:'B',t:'OSPFv2',diff:3,min:18,kind:'Link-state IPv4 IGP with areas and SPF',
+one:'OSPFv2 routers flood LSAs, build an identical per-area LSDB, and run Dijkstra for shortest paths.',
+problem:'DV converges slowly and loops. Link-state gives every router the full topology to compute loop-free paths independently.',
+history:'OSPFv2 (RFC 2328, 1998) is the IPv4 standard, widely deployed. Current.',
+arch:'IP protocol 89. Area 0 backbone connects all areas; ABRs between areas; ASBRs inject externals. Per-area LSDB. 32-bit Router IDs.',
+role:'IPv4 IGP: LSDB → SPF → RIB → FIB. ECMP, summarisation, stub/NSSA.',
+devices:[['Router ID','32-bit identifier.'],['Area 0','Backbone.'],['ABR/ASBR','Border / external.'],['DR/BDR','Designated routers.'],['LSDB','Per-area database.']],
+control:'Hello discovers; DBD summarises; LSR/LSU/LSAck sync. Flooding keeps LSDBs identical; SPF on change.',
+packets:'1 Hello, 2 DBD, 3 LSR, 4 LSU, 5 LSAck. LSAs: 1 Router, 2 Network, 3 Summary, 4 ASBR, 5 External, 7 NSSA.',
+pkt:'OSPF header (24 B)\n| Ver=2 | Type | Length | Router ID | Area ID |\n| Checksum | Auth Type | Auth |\nTypes: 1 Hello 2 DBD 3 LSR 4 LSU 5 LSAck',
+neighbor:'Down→Init→2-Way→ExStart→Exchange→Loading→Full. Broadcast elects DR/BDR; others Full only with DR/BDR, 2-Way with each other.',
+metric:'Cost = ref-bw / iface-bw, min 1. Default ref 100 Mbps makes ≥100 Mbps all cost 1 — raise consistently.',
+worked:'Ref 100 Mbps: 10 Mbps→10, 100 Mbps→1, 1 Gbps→1 (clamped). Path cost = sum of outgoing costs.',
+states:['Down','Init','2-Way','ExStart','Exchange','Loading','Full'],
+stateNote:'Full = synchronised. 2-Way between non-DR routers is normal.',
+failure:'Dead timer (40 s) or interface down → LSA flood → SPF rerun. BFD cuts detection to sub-second.',
+convergence:'Fast vs DV (flood + SPF, ms–s). Tunable; not instant.',
+security:'Null/plaintext/MD5/SHA auth. Passive interfaces on host LANs; beware rogue ASBR.',
+good:['Full topology, loop-free.','Scales with areas.','Fast, ECMP, summarisation.','Open standard.'],
+bad:['Complex.','Area design needed.','Ref-bw consistency.','LSDB/SPF cost.'],
+apps:[['Campus','Area 0 core + building areas.'],['DC underlay','OSPF + ECMP.'],['ISP edge','Internal reachability.']],
+compare:'vs IS-IS: both SPF; OSPF on IP with Area 0/RID/DR, IS-IS on L2 with levels/NET/DIS. vs RIP/EIGRP: full topology.',
+trouble:['Init: one-way hellos.','ExStart: MTU mismatch.','Area mismatch in hellos.','Wrong path: check costs.','DR: priorities/RIDs.'],
+viz:{tool:'ospf',preset:'v2',note:'OSPF adjacency state machine + DR/BDR election. Step hellos, DBD, LSR/LSU, acks, failures.'},
+quiz:[
+{q:'Paths computed with…',o:['Bellman-Ford','Dijkstra SPF','Hop count'],c:1,x:'Link-state + SPF.'},
+{q:'Area 0 is…',o:['Any stub','The backbone','The DR'],c:1,x:'Backbone.'},
+{q:'ExStart stuck often =…',o:['Area mismatch','MTU mismatch','Wrong AS'],c:1,x:'DBD MTU.'},
+{q:'Default ref-bw…',o:['100 Mbps','1 Gbps','10 Gbps'],c:0,x:'100 Mbps.'},
+{q:'2-Way non-DR is…',o:['Fault','Normal on broadcast','Full'],c:1,x:'Normal.'}],
+gloss:[['LSA','Link-state advertisement.'],['LSDB','Link-state database.'],['ABR','Area border router.'],['DR/BDR','Designated/backup.']],
+refs:[['RFC 2328 — OSPFv2','https://www.rfc-editor.org/rfc/rfc2328'],['RFC 5709 — SHA auth','https://www.rfc-editor.org/rfc/rfc5709']],
+rel:['ospfv3','isis','bfd']};
+LESSONS.ospfv3={n:'05',sec:'B',t:'OSPFv3',diff:3,min:16,kind:'OSPF for IPv6 — re-architected, per-link',
+one:'OSPFv3 routes IPv6 over link-local addresses, separating topology from prefixes with new LSA types.',
+problem:'IPv6 needs link-state. OSPFv3 (RFC 5340) reworks OSPF per-link, decoupling addressing from topology — not just wider addresses.',
+history:'RFC 2740 → 5340 (2008). RFC 5838 AFs (can carry IPv4). Auth: IPsec originally; RFC 7166 trailer. Current.',
+arch:'IPv6 proto 89, ff02::5/6, link-local sources. 32-bit RID. Topology (Router/Network LSAs) separate from prefixes (Link, Intra-Area-Prefix). Areas retained.',
+role:'IPv6 IGP (IPv4 via AF). Per-link: neighbours form over link-local without matching global prefixes.',
+devices:[['Link-local neighbour','fe80:: endpoint.'],['Link LSA','Per-link prefixes.'],['Intra-Area-Prefix LSA','Prefixes.'],['Instance ID','Multi-instance per link.']],
+control:'Same packets/SPF; restructured LSAs. Prefix info moved out of Router LSAs.',
+packets:'Hello/DBD/LSR/LSU/LSAck over IPv6. Link (0x0008), Intra-Area-Prefix (0x2009) LSAs.',
+neighbor:'Same states; RID over link-local; no matching-subnet requirement. DR/BDR on broadcast.',
+metric:'Same cost concept; consistency matters.',
+worked:'Different global prefixes on a link still become Full via link-local — impossible in v2.',
+states:['Down','Init','2-Way','ExStart','Exchange','Loading','Full'],
+stateNote:'Per-link operation is the key difference.',
+failure:'Same Dead/LSA/SPF; BFD for IPv6 accelerates.',
+convergence:'Comparable to v2.',
+security:'IPsec (AH/ESP) or RFC 7166 trailer; support varies.',
+good:['Native IPv6 link-state.','Topology/prefix separation.','Per-link; multi-instance.','AF can carry IPv4.'],
+bad:['New LSA structure.','Auth split.','Area design.'],
+apps:[['Enterprise IPv6','OSPFv3 areas.'],['Dual-stack','v2+v3 or AF.'],['IPv6 campus','Link-local simplifies.']],
+compare:'vs v2: per-link, link-local, new LSAs, IPsec/trailer. vs IS-IS: IS-IS carries IPv6 as TLVs in one process.',
+trouble:['No adjacency: link-local / ff02::5/6.','Instance ID mismatch.','Auth: IPsec vs trailer.','Prefixes in prefix LSAs.'],
+viz:{tool:'ospf',preset:'v3',note:'OSPF state machine with v3 context (link-local, per-link).'},
+quiz:[
+{q:'Adjacencies use…',o:['Global IPv6','Link-local','IPv4'],c:1,x:'Per-link.'},
+{q:'Prefixes in…',o:['Router LSA','Intra-Area-Prefix/Link LSAs','Hello'],c:1,x:'Separation.'},
+{q:'OSPFv3 is…',o:['v2 widened','Re-architected per-link','DV'],c:1,x:'RFC 5340.'},
+{q:'Auth may use…',o:['Only MD5','IPsec or RFC 7166','None'],c:1,x:'Both.'},
+{q:'Router ID is…',o:['128-bit','32-bit','Link-local'],c:1,x:'32-bit.'}],
+gloss:[['Link LSA','Per-link LSA.'],['Intra-Area-Prefix','Prefix LSA.'],['Instance ID','Multi-instance.']],
+refs:[['RFC 5340 — OSPFv3','https://www.rfc-editor.org/rfc/rfc5340'],['RFC 5838 — AFs','https://www.rfc-editor.org/rfc/rfc5838'],['RFC 7166 — auth trailer','https://www.rfc-editor.org/rfc/rfc7166']],
+rel:['ospfv2','isis','ripng']};
+LESSONS.isis={n:'06',sec:'B',t:'IS-IS',diff:4,min:18,kind:'Link-state IGP on L2, TLV-extensible',
+one:'IS-IS floods LSPs directly over Layer 2, uses Level 1/2 hierarchy, and carries IPv4/IPv6 as TLVs.',
+problem:'Providers need a robust, IP-independent link-state IGP. IS-IS runs on CLNS/L2 and extends via TLVs.',
+history:'ISO 10589; Integrated (RFC 1195, 1990) added IP; IPv6 RFC 5308. ISP cores + DC underlays. Current.',
+arch:'L1 (intra-area) + L2 (backbone). Routers L1/L2/L1L2. Area in NET; System ID identifies router. DIS on broadcast (no BDR).',
+role:'IGP for IPv4+IPv6 in one process. LSP flood + SPF per level.',
+devices:[['NET','Area + System ID.'],['System ID','6-byte ID.'],['L1/L2/L1L2','Levels.'],['DIS','Designated IS.'],['LSP/CSNP/PSNP','Database messages.']],
+control:'IIH forms adjacencies; LSPs flooded; CSNP/PSNP sync. L1 defaults to nearest L1L2; L2 inter-area.',
+packets:'IIH, LSP, CSNP, PSNP — all TLV-based.',
+neighbor:'Levels must match; L1 areas must match; L2 spans areas. DIS preemptive, pseudonode LSP.',
+metric:'Wide 24-bit link / 32-bit path (RFC 5305); legacy narrow 6-bit.',
+worked:'L1 area 49.0001: R1—R2(L1L2)—R3(L2). R1 defaults to R2; L2 carries inter-area.',
+states:['Down','Init','Up','DIS elected'],
+stateNote:'Simpler than OSPF; sync via CSNP/PSNP.',
+failure:'Hello loss/LSP aging → SPF; BFD accelerates. Overload bit diverts transit.',
+convergence:'Fast flood+SPF; robust at scale.',
+security:'Hello/LSP/SNP auth (HMAC-MD5). L2 attack surface; IP ACLs don\'t filter it.',
+good:['IP-independent.','TLV extensibility.','Scales; ISP/DC favourite.','One process v4+v6.'],
+bad:['NET unfamiliar.','Level design.','L2 surface.','Wide/narrow pitfalls.'],
+apps:[['ISP backbone','L2 core, L1 areas.'],['DC underlay','IS-IS + ECMP + BFD.'],['Large enterprise','OSPF alternative.']],
+compare:'vs OSPF: L2/levels/NET/DIS vs IP/areas/RID/DR. IS-IS adds IPv6 via TLV; OSPF needs v3.',
+trouble:['No adjacency: level/area mismatch.','Duplicate System ID.','MTU padding.','Wide vs narrow.','Auth mismatch.'],
+viz:{tool:'arch',preset:'isis',note:'OSPF vs IS-IS explorer: build L1/L2 hierarchy, see flooding scope and LSDB sharing.'},
+quiz:[
+{q:'Runs over…',o:['IP 89','Layer 2 (CLNS)','UDP 520'],c:1,x:'L2.'},
+{q:'L2 is…',o:['OSI L2 only','Backbone level','Stub'],c:1,x:'Level 2.'},
+{q:'IPv6 via…',o:['New protocol','TLVs','OSPFv3'],c:1,x:'RFC 5308.'},
+{q:'DIS is…',o:['OSPF DR','Preemptive designated IS','BDR'],c:1,x:'No BDR.'},
+{q:'Wide metrics…',o:['6-bit','24/32-bit','Hop count'],c:1,x:'RFC 5305.'}],
+gloss:[['NET','Area+System ID.'],['LSP','Link-state PDU.'],['DIS','Designated IS.'],['TLV','Extensibility.']],
+refs:[['RFC 1195 — Integrated IS-IS','https://www.rfc-editor.org/rfc/rfc1195'],['RFC 5308 — IPv6','https://www.rfc-editor.org/rfc/rfc5308'],['RFC 5305 — wide metrics','https://www.rfc-editor.org/rfc/rfc5305']],
+rel:['ospfv2','ospfv3','bfd']};
+LESSONS.eigrp={n:'07',sec:'C',t:'EIGRP',diff:4,min:18,kind:'Advanced distance-vector with DUAL',
+one:'EIGRP uses DUAL to keep loop-free backup paths (feasible successors) for fast failover, with a composite bandwidth+delay metric.',
+problem:'Classic DV converges slowly and loops. EIGRP keeps neighbour distances but adds the feasibility condition so a backup can be used immediately without loops.',
+history:'Cisco (1993); partially documented in informational RFC 7868 (2016). Workbook classifies Proprietary — implementation/standards history is nuanced, but the label is preserved.',
+arch:'IP protocol 88; multicast 224.0.0.10 / ff02::a. Neighbour table, topology table (all paths), routing table (successors). RTP provides reliable delivery of updates/queries.',
+role:'IGP IPv4+IPv6. DUAL computes successor + feasible successors; unequal-cost load balancing via variance.',
+devices:[['Neighbour table','Adjacent routers.'],['Topology table','All paths with FD/RD.'],['Successor','Best path installed.'],['Feasible successor','Loop-free backup.'],['RTP','Reliable transport.']],
+control:'Hellos form neighbours; Updates carry routes; on loss without FS, Query/Reply diffuses computation. Triggered, partial updates.',
+packets:'Hello, Update, Query, Reply, ACK. Reliable ones sequenced/acked by RTP.',
+neighbor:'Hello/Hold (5/15 s typical). Neighbours must match AS and K-values.',
+metric:'Composite default bandwidth + delay (K1=K3=1); wide 64-bit metrics. FD = best metric; RD = neighbour\'s advertised metric.',
+worked:'FD via N1 = 10. N2 reports RD 8 (<10) → feasible successor. N3 reports RD 12 (≥10) → NOT feasible (could loop).',
+states:['Passive','Active (querying)','Successor','Feasible successor','Stuck-in-active'],
+stateNote:'Passive = stable; Active = searching for a replacement via queries.',
+failure:'Successor fails: if FS exists → immediate switch (no queries). Else → Active, Query neighbours, Reply, reconverge.',
+convergence:'Fast with FS; query-bound without. Stub routing limits query scope.',
+security:'MD5/SHA-256 neighbour auth. Protect adjacencies; summarise; stub to bound queries.',
+good:['Loop-free fast backup (FS).','Triggered partial updates.','Unequal-cost LB.','IPv4+IPv6.'],
+bad:['Cisco-centric (Proprietary).','Query scope can grow (SIA).','K-value mismatches break neighbours.'],
+apps:[['Cisco enterprise','EIGRP core/distribution.'],['Mixed v4/v6','One protocol.'],['WAN','Efficient partial updates.']],
+compare:'vs RIP: DUAL + composite metric + triggered updates. vs OSPF: DV with feasibility, not full topology/SPF.',
+trouble:['No neighbour: AS/K mismatch or auth.','No FS: RD ≥ FD.','SIA: query scope too big → stub/summarise.','Variance for unequal LB.'],
+viz:{tool:'dual',preset:'eigrp',note:'DUAL simulator: FD/RD, feasibility condition, failover with/without feasible successor, query/reply.'},
+quiz:[
+{q:'Feasibility condition…',o:['RD < FD','RD > FD','RD = FD'],c:0,x:'RD strictly less than FD guarantees loop-free.'},
+{q:'Feasible successor is…',o:['The best path','A loop-free backup','A query'],c:1,x:'Backup meeting FC.'},
+{q:'No FS on failure →…',o:['Immediate switch','Active + Query/Reply','Drop forever'],c:1,x:'Diffusing computation.'},
+{q:'Default metric…',o:['Hop count','Bandwidth + delay','Cost'],c:1,x:'K1=K3=1.'},
+{q:'RTP provides…',o:['Encryption','Reliable delivery of updates/queries','Load balancing'],c:1,x:'Sequencing/acks.'}],
+gloss:[['FD','Feasible distance (best metric).'],['RD','Reported distance (neighbour\'s).'],['FC','Feasibility condition RD<FD.'],['DUAL','Diffusing update algorithm.']],
+refs:[['RFC 7868 — EIGRP (informational)','https://www.rfc-editor.org/rfc/rfc7868'],['Cisco EIGRP docs','https://www.cisco.com/c/en/us/support/docs/ip/enhanced-interior-gateway-routing-protocol-eigrp/16406-eigrp-toc.html']],
+rel:['igrp','rip','ospfv2']};
+LESSONS.bfd={n:'08',sec:'D',t:'BFD',diff:3,min:15,kind:'Sub-second forwarding-path failure detection',
+one:'BFD exchanges rapid control packets to detect a forwarding-path failure in milliseconds, then tells the routing protocol — it does not calculate routes.',
+problem:'Routing hello/dead timers (seconds) are too slow for some environments. BFD provides a lightweight, protocol-independent failure detector.',
+history:'RFC 5880 series (2010). Current. Works with OSPF, IS-IS, BGP, EIGRP, static routes, FHRP.',
+arch:'UDP 3784 (single-hop), 4784 (multihop), 3785 (echo). Async mode exchanges control packets; echo mode loops packets back. Session negotiated between two systems.',
+role:'Failure detection only. Notifies clients (routing protocols) which then withdraw/recalculate. Detection ≠ convergence.',
+devices:[['BFD session','Per-path detector.'],['Discriminators','Local/remote session IDs.'],['Detect multiplier','Missed-packet threshold.'],['Client','OSPF/IS-IS/BGP/etc.']],
+control:'Negotiate tx/rx intervals; exchange control packets; if multiplier×interval passes without a packet → session Down → notify client.',
+packets:'BFD Control (state, discriminators, desired min tx, required min rx, detect mult). Optional Echo.',
+neighbor:'Session Init→Up via 3-way handshake; Down on timeout or AdminDown.',
+metric:'Detection time = detect-multiplier × negotiated receive interval. Negotiated tx = max(local desired tx, remote required rx).',
+worked:'Local tx 50 ms, remote required rx 100 ms → actual tx 100 ms. Remote detects loss after mult 3 × 100 = 300 ms.',
+states:['AdminDown','Down','Init','Up'],
+stateNote:'BFD Down triggers the client; the client decides what to do with routes.',
+failure:'Missed control packets beyond threshold → Down. Echo mode tests the forwarding path itself.',
+convergence:'BFD only speeds DETECTION. Route recalculation/failover still takes additional time.',
+security:'Optional auth (simple/MD5/SHA1). Aggressive intervals stress the control plane; tune per platform. Don\'t assume one interval fits all.',
+good:['Sub-second detection.','Protocol-independent.','Single-hop + multihop.'],
+bad:['Does not calculate routes.','Resource cost at low intervals.','False positives if too aggressive.'],
+apps:[['OSPF/IS-IS core','Fast link-failure detection.'],['BGP','Fast peer failure.'],['Static routes','Track reachability.']],
+compare:'vs link-state detection: BFD is faster and uniform. vs convergence: BFD detects; SPF/DUAL/FHRP act.',
+trouble:['Flapping: intervals too aggressive / CPU.','Session down: check UDP 3784/4784, multihop TTL.','Mismatch: negotiated intervals.','Echo needs forwarding support.'],
+viz:{tool:'bfd',preset:'bfd',note:'BFD calculator + session timeline: negotiate timing, lose packets, detect, notify routing protocol.'},
+quiz:[
+{q:'BFD…',o:['Calculates routes','Detects failures','Replaces OSPF'],c:1,x:'Detection only.'},
+{q:'Detection time =…',o:['tx × mult','mult × negotiated rx interval','hello × 2'],c:1,x:'Multiplier × negotiated interval.'},
+{q:'Negotiated tx =…',o:['min(local,remote)','max(local desired tx, remote required rx)','fixed'],c:1,x:'Respect remote\'s rx.'},
+{q:'After BFD Down…',o:['BFD reroutes','Client protocol recalculates','Nothing'],c:1,x:'Client acts.'},
+{q:'Echo mode…',o:['Encrypts','Loops packets to test forwarding','Multihop only'],c:1,x:'Tests the path.'}],
+gloss:[['Detect multiplier','Missed-packet threshold.'],['Async mode','Periodic control packets.'],['Echo','Looped forwarding test.'],['Discriminator','Session identifier.']],
+refs:[['RFC 5880 — BFD','https://www.rfc-editor.org/rfc/rfc5880'],['RFC 5881 — IPv4/IPv6 single-hop','https://www.rfc-editor.org/rfc/rfc5881'],['RFC 5883 — multihop','https://www.rfc-editor.org/rfc/rfc5883']],
+rel:['ospfv2','isis','vrrp']};
+LESSONS.vrrp={n:'09',sec:'E',t:'VRRP',diff:3,min:15,kind:'Open-standard first-hop redundancy',
+one:'VRRP lets several routers share a virtual IP/MAC so hosts keep a working default gateway when one router fails.',
+problem:'A host has one default gateway. If it fails, the host loses external connectivity even if other routers are healthy. VRRP provides a virtual gateway.',
+history:'RFC 2338 → 3768 (v2) → 5798 (v3, IPv4+IPv6). Open standard. Current.',
+arch:'IP protocol 112, multicast 224.0.0.18 / ff02::12. One Master owns the VIP; Backups listen. Virtual MAC 00:00:5E:00:01:{VRID} (IPv4).',
+role:'First-hop redundancy, not routing. Works alongside any IGP.',
+devices:[['Virtual Router (VRID)','Group identity.'],['Master','Forwards for VIP.'],['Backup','Takes over on failure.'],['Priority','1–254; 255 = IP owner.']],
+control:'Master sends ADVERTISEMENTs (~1 s). Backups time out (~3×adv + skew) and elect highest priority. Gratuitous ARP updates switches.',
+packets:'ADVERTISEMENT (VRID, priority, adv interval, VIPs).',
+neighbor:'No adjacency; multicast advertisements. Preemption default on (v3).',
+metric:'Priority election; 255 reserved for the address owner. Skew = (256−priority)/256.',
+worked:'R1 prio 150 Master, R2 prio 100 Backup. R1 fails → R2 Master after ~3 s; GARP moves the VIP MAC.',
+states:['Initialize','Backup','Master'],
+stateNote:'Failback when a higher-priority router returns (if preempt).',
+failure:'Master loss → Backup promotes. Tracking can lower priority on uplink loss.',
+convergence:'~3×adv interval default (~3 s); tunable. Not sub-second by default.',
+security:'v2 auth fields deprecated; v3 none — rely on LAN security (TTL 255, port security). Gateway spoofing is a LAN risk.',
+good:['Open standard, multi-vendor.','IPv4+IPv6 (v3).','Simple election.'],
+bad:['~3 s default failover.','No load sharing (one Master).','LAN security needed.'],
+apps:[['Campus default GW','VRRP on distribution pair.'],['Multi-vendor','Open standard fit.'],['Firewall VIP','Shared gateway.']],
+compare:'vs HSRP: open vs Cisco, proto 112 vs UDP, different MAC/timers. vs GLBP: VRRP has one active; GLBP shares load.',
+trouble:['Master not changing: check priorities/preempt.','Both Master (split-brain): filtered adverts.','Track uplinks.','VIP/MAC conflicts.'],
+viz:{tool:'gw',preset:'vrrp',note:'Gateway redundancy lab in VRRP mode: priorities, preempt, failover, failback, GARP.'},
+quiz:[
+{q:'VRRP provides…',o:['Routing','A virtual default gateway','Load sharing'],c:1,x:'First-hop redundancy.'},
+{q:'Virtual MAC (IPv4)…',o:['00:00:5E:00:01:{VRID}','00:00:0C:07:AC:xx','Random'],c:0,x:'VRRP MAC range.'},
+{q:'Priority 255 =…',o:['Lowest','Address owner','Backup'],c:1,x:'IP owner.'},
+{q:'Default failover ≈…',o:['3×adv','1 hello','30 s'],c:0,x:'~3 s.'},
+{q:'VRRP is…',o:['Cisco-only','Open standard','A routing protocol'],c:1,x:'RFC 5798.'}],
+gloss:[['VRID','Virtual router ID.'],['VIP','Virtual IP.'],['GARP','Gratuitous ARP.'],['Preempt','Higher priority reclaims Master.']],
+refs:[['RFC 5798 — VRRPv3','https://www.rfc-editor.org/rfc/rfc5798'],['RFC 3768 — VRRPv2','https://www.rfc-editor.org/rfc/rfc3768']],
+rel:['hsrp','glbp','carp']};
+LESSONS.hsrp={n:'10',sec:'E',t:'HSRP',diff:3,min:14,kind:'Cisco first-hop redundancy',
+one:'HSRP is Cisco\'s gateway redundancy: an Active router forwards for a virtual IP/MAC while a Standby waits to take over.',
+problem:'Same default-gateway problem as VRRP, solved with Cisco\'s own protocol and roles.',
+history:'Cisco; RFC 2281 is informational (not a standard). v1/v2, IPv6 support. Proprietary.',
+arch:'UDP 1985 (v1) / 2029 (v2); multicast 224.0.0.2 / 224.0.0.102. Virtual MAC 00:00:0C:07:AC:{group} (v1). Roles: Active, Standby, Listen.',
+role:'First-hop redundancy alongside any IGP.',
+devices:[['Group','HSRP identity.'],['Active','Forwards VIP.'],['Standby','Next in line.'],['Listen','Others.'],['Priority','Default 100.']],
+control:'Hellos 3 s / Hold 10 s. Active forwards; Standby monitors; Coup/Resign messages on takeover. Preempt optional.',
+packets:'Hello, Coup, Resign.',
+neighbor:'Multicast hellos; preempt off by default (unlike VRRP).',
+metric:'Priority (default 100); highest wins; tie → higher IP.',
+worked:'R1 prio 120 Active, R2 100 Standby. R1 fails → R2 Active after hold (~10 s); preempt off means R1 won\'t reclaim automatically.',
+states:['Initial','Listen','Speak','Standby','Active'],
+stateNote:'Preempt must be enabled for failback to higher priority.',
+failure:'Active loss → Standby promotes. Interface tracking lowers priority on uplink loss.',
+convergence:'~10 s default hold; tunable (ms with tuning).',
+security:'Plaintext/MD5 auth. LAN security still needed.',
+good:['Mature Cisco fit.','Tracking, preempt.','IPv6 (v2/HSRPv6).'],
+bad:['Cisco-only.','Preempt off by default.','~10 s default.'],
+apps:[['Cisco campus','HSRP on distribution.'],['Tracking uplinks','Priority decrement.']],
+compare:'vs VRRP: Cisco/UDP/10 s/preempt-off vs open/proto112/3 s/preempt-on. vs GLBP: HSRP one Active; GLBP shares.',
+trouble:['Not preempting: enable preempt.','Both Active: filtered hellos.','Track objects.','Version mismatch.'],
+viz:{tool:'gw',preset:'hsrp',note:'Gateway lab in HSRP mode: Active/Standby/Listen, hello/hold, preempt, tracking.'},
+quiz:[
+{q:'HSRP roles…',o:['Master/Backup','Active/Standby/Listen','AVG/AVF'],c:1,x:'Cisco roles.'},
+{q:'Default timers…',o:['1/3 s','3/10 s','10/40 s'],c:1,x:'Hello 3 / Hold 10.'},
+{q:'Preempt default…',o:['On','Off','N/A'],c:1,x:'Off by default.'},
+{q:'HSRP is…',o:['Open standard','Cisco proprietary','Routing'],c:1,x:'RFC 2281 informational.'},
+{q:'Virtual MAC v1…',o:['00:00:0C:07:AC:xx','00:00:5E:00:01:xx','Random'],c:0,x:'HSRP range.'}],
+gloss:[['Active','Forwarding router.'],['Standby','Next in line.'],['Coup','Takeover message.'],['Tracking','Priority decrement on uplink loss.']],
+refs:[['RFC 2281 — HSRP (informational)','https://www.rfc-editor.org/rfc/rfc2281'],['Cisco HSRP docs','https://www.cisco.com/c/en/us/support/docs/ip/hot-standby-router-protocol-hsrp/9234-hsrp.html']],
+rel:['vrrp','glbp','carp']};
+LESSONS.glbp={n:'11',sec:'E',t:'GLBP',diff:3,min:14,kind:'Cisco gateway load balancing',
+one:'GLBP provides gateway redundancy AND distributes hosts across multiple forwarders by answering ARP with different virtual MACs.',
+problem:'VRRP/HSRP leave backup routers idle. GLBP lets all routers forward traffic for the same VIP, sharing load.',
+history:'Cisco (~2005); no RFC. Proprietary.',
+arch:'UDP 3222, multicast 224.0.0.102. One AVG (Active Virtual Gateway) answers ARP; up to 4 AVFs (Active Virtual Forwarders) each own a virtual MAC (0007.b400.{group}{avf}).',
+role:'FHRP + load distribution. Not just another HSRP.',
+devices:[['AVG','Answers ARP, assigns MACs.'],['AVF','Forwards for its virtual MAC.'],['Weight','AVF capacity.'],['Load method','Round-robin / host-dependent / weighted.']],
+control:'AVG elected by priority; AVFs elected/weighted. AVG replies to host ARP with an AVF MAC per load method. Hellos 3/10 s.',
+packets:'GLBP hellos; ARP replies carry AVF virtual MACs.',
+neighbor:'AVG + AVF elections; preempt configurable per role.',
+metric:'AVG priority; AVF weighting.',
+worked:'4 hosts ARP for VIP; AVG returns MACs of AVF1, AVF2, AVF1, AVF2 (round-robin) → traffic split across two routers.',
+states:['AVG Active/Standby','AVF Active/Listen','Forwarder failure'],
+stateNote:'AVG failure → new AVG; AVF failure → another AVF takes its MAC (redundancy).',
+failure:'AVF loss → its MAC served by a backup AVF; hosts keep working.',
+convergence:'Hello/hold based; forwarder takeover.',
+security:'Plaintext/MD5. LAN security needed.',
+good:['Load sharing + redundancy.','All routers forward.'],
+bad:['Cisco-only, IPv4.','More complex.','No RFC.'],
+apps:[['Cisco campus','Share default-GW load.'],['Unequal routers','Weighted method.']],
+compare:'vs HSRP/VRRP: GLBP distributes load via multiple virtual MACs; they have one active. GLBP is NOT an open VRRP equivalent.',
+trouble:['Forwarder unavailable: check AVF weight/preempt.','Uneven load: method/weights.','AVG election.','MAC takeover.'],
+viz:{tool:'gw',preset:'glbp',note:'Gateway lab in GLBP mode: AVG/AVFs, per-host virtual MAC assignment, load methods, forwarder failure.'},
+quiz:[
+{q:'GLBP adds…',o:['Routing','Load distribution across forwarders','IPv6'],c:1,x:'Multiple AVFs.'},
+{q:'AVG…',o:['Forwards all traffic','Answers ARP with AVF MACs','Is a BDR'],c:1,x:'ARP assignment.'},
+{q:'Load methods…',o:['Only round-robin','Round-robin/host-dependent/weighted','SPF'],c:1,x:'Three methods.'},
+{q:'GLBP is…',o:['Open standard','Cisco proprietary','VRRP equivalent'],c:1,x:'Proprietary.'},
+{q:'AVF failure…',o:['Hosts drop','Another AVF takes its MAC','AVG recalculates SPF'],c:1,x:'MAC takeover.'}],
+gloss:[['AVG','Active Virtual Gateway.'],['AVF','Active Virtual Forwarder.'],['Weight','Forwarder capacity.'],['Virtual MAC','Per-AVF address.']],
+refs:[['Cisco GLBP docs','https://www.cisco.com/c/en/us/support/docs/ip/gateway-load-balancing-protocol-glbp/13920-glbp.html']],
+rel:['hsrp','vrrp','carp']};
+LESSONS.carp={n:'12',sec:'E',t:'CARP (Common Address Redundancy)',diff:3,min:14,kind:'Open-source gateway redundancy (OpenBSD/pfSense)',
+one:'CARP lets OpenBSD/pfSense firewalls share a virtual IP with master/backup election; firewall state sync is a separate protocol (pfsync).',
+problem:'Firewalls need a shared gateway address for failover. CARP provides it with open-source tooling.',
+history:'OpenBSD (2003); used by pfSense/OPNsense. No IETF RFC. Niche.',
+arch:'IP protocol 112, multicast 224.0.0.18 / ff02::12 (shares VRRP\'s protocol number). VHID groups; virtual MAC 00:00:5E:00:01:{VHID}.',
+role:'First-hop redundancy for firewalls. State sync is pfsync — separate.',
+devices:[['VHID','Group identity.'],['Master','Owns VIP.'],['Backup','Takes over.'],['advbase/advskew','Election timing.']],
+control:'Master advertises at advbase + advskew; lower skew wins. Backup promotes on timeout. HMAC-SHA1 auth.',
+packets:'CARP advertisements (VHID, advbase, advskew).',
+neighbor:'Multicast adverts; preempt by default (lower skew reclaims).',
+metric:'advbase (s) + advskew (1/256 s); lowest effective rate wins.',
+worked:'FW1 advskew 0 Master, FW2 advskew 100 Backup. FW1 fails → FW2 Master; pfsync (if configured) keeps states.',
+states:['INIT','BACKUP','MASTER'],
+stateNote:'CARP does NOT sync connection state; pfsync does that separately.',
+failure:'Master loss → Backup promotes. Without pfsync, existing connections drop on failover.',
+convergence:'advbase×3-ish; tunable via skew.',
+security:'HMAC-SHA1 shared password. LAN security still needed.',
+good:['Open-source firewall HA.','IPv4+IPv6.','HMAC auth.'],
+bad:['Niche ecosystem.','State sync separate (pfsync).','No RFC.'],
+apps:[['pfSense HA','CARP VIP + pfsync.'],['OpenBSD firewalls','Shared gateway.']],
+compare:'vs VRRP: similar concept, different election (skew) and HMAC auth; shares proto 112. CARP ≠ pfsync.',
+trouble:['Both MASTER: filtered adverts / skew.','Connections drop on failover: pfsync not configured.','VHID mismatch.','Auth mismatch.'],
+viz:{tool:'gw',preset:'carp',note:'Gateway lab in CARP mode: advskew election, master/backup, note pfsync is separate.'},
+quiz:[
+{q:'CARP provides…',o:['State sync','A shared virtual gateway','Routing'],c:1,x:'Gateway redundancy.'},
+{q:'State sync is…',o:['CARP itself','pfsync (separate)','OSPF'],c:1,x:'Separate protocol.'},
+{q:'Election uses…',o:['Priority 255','advbase + advskew','Hop count'],c:1,x:'Lowest skew wins.'},
+{q:'Auth…',o:['None','HMAC-SHA1','MD5 only'],c:1,x:'HMAC-SHA1.'},
+{q:'CARP is…',o:['IETF RFC','OpenBSD-origin, no RFC','Cisco'],c:1,x:'OpenBSD.'}],
+gloss:[['VHID','CARP group ID.'],['advskew','Election timing offset.'],['pfsync','Separate state sync.'],['Master','VIP owner.']],
+refs:[['OpenBSD carp(4)','https://man.openbsd.org/carp'],['pfSense HA docs','https://docs.netgate.com/pfsense/en/latest/highavailability/index.html']],
+rel:['vrrp','hsrp','glbp']};
+/* ============ 5 · UI helpers + engines ============ */
+const INS={p:null,s:null,r:null,n:null};
+let cleanups=[];
+function runCleanups(){cleanups.forEach(fn=>{try{fn();}catch(e){}});cleanups=[];}
+function svg(w,h,inner){return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="diagram">'+inner+'</svg>';}
+function sNode(x,y,label,sub,hot,dead){return '<g><rect x="'+(x-40)+'" y="'+(y-17)+'" width="80" height="34" rx="4" fill="'+(dead?'#2a1414':hot?'#2b2114':'#141110')+'" stroke="'+(dead?'#f87171':hot?'#f59e0b':'#454040')+'" stroke-width="'+(hot?1.5:1)+'"/><text x="'+x+'" y="'+(y-1)+'" text-anchor="middle" fill="#f5f5f4" font-size="9.5" font-family="monospace">'+esc(label)+'</text><text x="'+x+'" y="'+(y+11)+'" text-anchor="middle" fill="#a8a29e" font-size="7" font-family="monospace">'+esc(sub||'')+'</text></g>';}
+function sEdge(x1,y1,x2,y2,color,dash,label){var mx=(x1+x2)/2,my=(y1+y2)/2;return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(color||'#2a2620')+'" stroke-width="2"'+(dash?' stroke-dasharray="5 4"':'')+'/>'+(label?'<text x="'+mx+'" y="'+(my-4)+'" text-anchor="middle" fill="#a8a29e" font-size="7" font-family="monospace">'+esc(label)+'</text>':'');}
+function logAdd(id,msg,cls){var lg=$(id);if(!lg)return;var d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;lg.appendChild(d);while(lg.children.length>200)lg.removeChild(lg.firstChild);lg.scrollTop=lg.scrollHeight;}
+function stepBar(pfx,total){return '<button class="btn primary" type="button" id="'+pfx+'Run">▶ Run</button><button class="btn" type="button" id="'+pfx+'Back">⏮</button><button class="btn" type="button" id="'+pfx+'Step">⏭</button><button class="btn" type="button" id="'+pfx+'Reset">↺</button><span class="clock">step <b id="'+pfx+'Idx">1</b>/<span id="'+pfx+'Tot">'+total+'</span></span>';}
+function wireSteps(pfx,getTotal,getIdx,setIdx,render){
+var timer=null;
+function stop(){if(timer){clearInterval(timer);timer=null;}var b=$(pfx+'Run');if(b)b.textContent='▶ Run';}
+function syncCount(){var tot=Math.max(1,getTotal());var e=$(pfx+'Idx');if(e)e.textContent=String(Math.min(getIdx()+1,tot));var t=$(pfx+'Tot');if(t)t.textContent=String(tot);}
+function upd(){syncCount();render();}
+$(pfx+'Run').onclick=function(){if(timer){stop();return;}if(getIdx()>=getTotal()-1)setIdx(0);this.textContent='⏸';timer=setInterval(function(){if(getIdx()>=getTotal()-1){stop();return;}setIdx(getIdx()+1);upd();},700);};
+$(pfx+'Step').onclick=function(){stop();if(getIdx()<getTotal()-1){setIdx(getIdx()+1);upd();}};
+$(pfx+'Back').onclick=function(){stop();if(getIdx()>0){setIdx(getIdx()-1);upd();}};
+$(pfx+'Reset').onclick=function(){stop();setIdx(0);upd();};
+cleanups.push(stop);
+setTimeout(syncCount,0);
+return {stop:stop,upd:upd,syncCount:syncCount};}
+function ctlR(id,label,min,max,val,unit,step){return '<div class="ctl"><div class="ctlrow"><label for="'+id+'">'+esc(label)+'</label><span class="val" id="'+id+'V">'+val+(unit||'')+'</span></div><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" value="'+val+'"'+(step?' step="'+step+'"':'')+' aria-label="'+esc(label)+'"></div>';}
+function ctlS(id,label,opts,sel){return '<div class="ctl"><div class="ctlrow"><label for="'+id+'">'+esc(label)+'</label></div><select id="'+id+'">'+opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(String(o[0])===String(sel)?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select></div>';}
+function ctlC(id,label,on){return '<div class="ctl"><div class="chk"><label><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'> '+esc(label)+'</label></div></div>';}
+function bindR(id,unit,fn){$(id).addEventListener('input',function(){$(id+'V').textContent=this.value+(unit||'');fn();});}
+function tbl(head,rows){return '<div class="tablewrap" style="margin:0;border:0;border-top:1px solid var(--lab-line);border-radius:0;max-height:260px"><table><thead><tr>'+head.map(function(h){return '<th>'+esc(h)+'</th>';}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';}
+function mountQuiz(host,scope,qs){
+state.quiz[scope]=state.quiz[scope]||{};
+var ans=state.quiz[scope],correct=0,answered=0;
+qs.forEach(function(q,i){if(ans[i]!==undefined){answered++;if(ans[i]===q.c)correct++;}});
+var h='<div class="qzscore">Score: <b>'+correct+'/'+qs.length+'</b> · answered '+answered+' · <button class="btn sm" type="button" data-retry="1">Retry</button></div>';
+qs.forEach(function(q,i){h+='<div class="qz"><div class="qq">'+(i+1)+'. '+esc(q.q)+'</div>';
+q.o.forEach(function(o,j){var cls='qzopt',done=ans[i]!==undefined;
+if(done){if(j===q.c)cls+=' ok';else if(j===ans[i])cls+=' bad';}
+h+='<button type="button" class="'+cls+'" data-q="'+i+'" data-o="'+j+'"'+(done?' disabled':'')+'>'+esc(o)+'</button>';});
+if(ans[i]!==undefined){var ok=ans[i]===q.c;h+='<div class="qzfb"><b class="'+(ok?'y':'n')+'">'+(ok?'Correct.':'Incorrect.')+'</b> '+esc(q.x)+'</div>';}
+h+='</div>';});
+host.innerHTML=h;
+host.querySelector('[data-retry]').onclick=function(){state.quiz[scope]={};save();mountQuiz(host,scope,qs);};
+host.querySelectorAll('.qzopt').forEach(function(b){b.onclick=function(){state.quiz[scope][+b.dataset.q]=+b.dataset.o;save();mountQuiz(host,scope,qs);};});}
+/* Shared topology for DV + SPF labs */
+const TOPO={nodes:[{id:'R1',on:true},{id:'R2',on:true},{id:'R3',on:true},{id:'R4',on:true},{id:'R5',on:true},{id:'R6',on:true}],
+links:[{a:'R1',b:'R2',c:1,on:true},{a:'R2',b:'R3',c:1,on:true},{a:'R3',b:'R4',c:1,on:true},{a:'R1',b:'R5',c:1,on:true},{a:'R5',b:'R6',c:1,on:true},{a:'R6',b:'R4',c:1,on:true},{a:'R2',b:'R6',c:1,on:true}]};
+const POS={R1:[60,40],R2:[200,40],R3:[340,40],R4:[340,140],R5:[60,140],R6:[200,140]};
+function adjList(){var a={};TOPO.nodes.forEach(function(n){if(n.on)a[n.id]=[];});
+TOPO.links.forEach(function(l){if(!l.on)return;if(!a[l.a]||!a[l.b])return;a[l.a].push({to:l.b,c:l.c});a[l.b].push({to:l.a,c:l.c});});return a;}
+function drawTopo(stageId,hotEdges,deadNodes){var inner='';
+var deadSet=new Set(deadNodes||[]);
+TOPO.nodes.forEach(function(n){if(!n.on)deadSet.add(n.id);});
+TOPO.links.forEach(function(l){if(!l.on)return;var p=POS[l.a],q=POS[l.b];if(!p||!q)return;
+var isDead=deadSet.has(l.a)||deadSet.has(l.b);
+var hot=!isDead&&hotEdges&&hotEdges.some(function(e){return (e[0]===l.a&&e[1]===l.b)||(e[0]===l.b&&e[1]===l.a);});
+inner+=sEdge(p[0],p[1],q[0],q[1],isDead?'#3a2020':(hot?'#f59e0b':'#2a2620'),isDead,String(l.c));});
+TOPO.nodes.forEach(function(n){var p=POS[n.id];var isDead=deadSet.has(n.id);inner+=sNode(p[0],p[1],n.id,isDead?'down':'',false,isDead);});
+$(stageId).innerHTML=svg(400,180,inner);}
+/* Dijkstra with step trace */
+function dijkstra(src){var a=adjList(),dist={},prev={},visited={},steps=[],tree=[];
+if(!a[src]){return {dist:{},prev:{},steps:[{m:'Source '+src+' is currently disabled.',dist:{},visited:{},tree:[],cur:null}],tree:[]};}
+Object.keys(a).forEach(function(k){dist[k]=Infinity;});dist[src]=0;
+steps.push({m:'Init: dist['+src+']=0, others ∞',dist:Object.assign({},dist),visited:Object.assign({},visited),tree:tree.slice(),cur:null});
+while(true){var u=null,best=Infinity;
+Object.keys(a).forEach(function(k){if(!visited[k]&&dist[k]<best){best=dist[k];u=k;}});
+if(u===null)break;
+visited[u]=true;if(prev[u])tree.push([prev[u],u]);
+steps.push({m:'Settle '+u+' (dist '+dist[u]+')',dist:Object.assign({},dist),visited:Object.assign({},visited),tree:tree.slice(),cur:u});
+a[u].forEach(function(e){if(!visited[e.to]&&dist[u]+e.c<dist[e.to]){dist[e.to]=dist[u]+e.c;prev[e.to]=u;
+steps.push({m:'Relax '+u+'→'+e.to+': dist='+dist[e.to]+' via '+u,dist:Object.assign({},dist),visited:Object.assign({},visited),tree:tree.slice(),cur:u});}});}
+return {dist:dist,prev:prev,steps:steps,tree:tree};}
+function nextHopTable(src,prev,dist){var rows=[];Object.keys(dist).forEach(function(d){if(d===src)return;
+if(dist[d]===Infinity){rows.push([d,'—','∞','unreachable']);return;}
+var nh=d,p=prev[d];while(p&&p!==src){nh=p;p=prev[p];}
+rows.push([d,nh,dist[d],'via '+nh]);});return rows;}
+/* BFD negotiation */
+function bfdCalc(v){var txAB=Math.max(v.ltx,v.rrx),txBA=Math.max(v.rtx,v.lrx);
+return {txAB:txAB,txBA:txBA,detectB:v.mult*txAB,detectA:v.mult*txBA};}
+/* ============ 6 · simulators ============ */
+function simDV(host,preset){
+var mode=preset==='composite'?'composite':'rip',split=true,poison=false,poisonRev=false,round=0,dead=null,tables={},cti=false;
+host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">Distance-vector routing</span><button class="btn primary" id="dvStep" type="button">Update round</button><button class="btn" id="dvConv" type="button">Converge</button><button class="btn" id="dvReset" type="button">↺ Reset</button></div><div class="labstage" id="dvStage"></div><div class="labctl">'
++ctlS('dvMode','Metric mode',[['rip','RIP hop count (cap 16)'],['composite','Composite bw+delay (illustrative)']],mode)
++ctlS('dvView','View router',TOPO.nodes.map(function(n){return [n.id,n.id];}),'R1')
++ctlS('dvDead','Disable router',[['none','none']].concat(TOPO.nodes.map(function(n){return [n.id,n.id];})),'none')
++ctlC('dvSplit','Split horizon',true)+ctlC('dvPoison','Route poisoning',false)+ctlC('dvPRev','Poison reverse',false)+ctlC('dvCti','Count-to-infinity scenario',false)
++'</div><div class="labout" id="dvOut"></div><div id="dvTbl"></div><div class="log" id="dvLog"></div><div class="dcap">Educational Bellman-Ford model. RIP mode enforces 16=unreachable. Composite mode is illustrative, not IGRP/EIGRP wire format.</div></div>';
+function cap(){return mode==='rip'?16:1000000;}
+function init(){tables={};TOPO.nodes.forEach(function(n){if(!n.on)return;tables[n.id]={};tables[n.id][n.id]={nh:'self',m:0,src:'connected'};});round=0;}
+function doRound(){var a=adjList(),INF=cap(),next={};
+TOPO.nodes.forEach(function(n){if(!n.on||n.id===dead)return;next[n.id]=Object.assign({},tables[n.id]||{});});
+Object.keys(next).forEach(function(r){Object.keys(a).forEach(function(nb){if(nb===dead)return;
+var link=a[r].find(function(e){return e.to===nb;});if(!link)return;
+var lc=mode==='rip'?1:link.c;
+var tblNb=tables[nb]||{};
+Object.keys(tblNb).forEach(function(dest){var route=tblNb[dest];
+if(split&&!poisonRev&&route.nh===r)return;
+var m=route.m+lc;if(m>INF)m=INF;
+if(poisonRev&&route.nh===r)m=INF;
+var cur=next[r][dest];
+if(!cur||m<cur.m||(cur.nh===nb&&m!==cur.m)){next[r][dest]={nh:nb,m:m,src:nb};}});});});
+tables=next;round++;}
+function converge(){for(var i=0;i<24;i++){var before=JSON.stringify(tables);doRound();if(JSON.stringify(tables)===before)break;}}
+function applyFailure(d){var INF=cap();
+if(!d){init();converge();return;}
+if(cti){init();converge();delete tables[d];
+Object.keys(tables).forEach(function(r){if(tables[r][d]&&tables[r][d].nh===d){tables[r][d]={nh:d,m:INF,src:'link-down'};}});
+logAdd('dvLog','Count-to-infinity: '+d+' failed while neighbours still advertise stale routes. Click "Update round" to watch metrics climb toward '+INF+'.','loss');}
+else if(poison){init();converge();delete tables[d];
+Object.keys(tables).forEach(function(r){if(tables[r][d]&&tables[r][d].nh===d){tables[r][d]={nh:d,m:INF,src:'poisoned'};}});
+logAdd('dvLog','Route poisoning: '+d+' failed; direct neighbours poisoned route to '+INF+'. Step rounds to propagate.','warn');}
+else{init();converge();}}
+function draw(){drawTopo('dvStage',null,dead?[dead]:[]);
+var v=$('dvView').value,t=tables[v]||{};
+var rows=Object.keys(t).map(function(d){var r=t[d];return [d,r.nh,r.m>=cap()?(mode==='rip'?'16 (∞)':'∞'):r.m,r.m>=cap()?'unreachable':'valid',r.src];});
+$('dvTbl').innerHTML=rows.length?tbl(['Destination','Next hop','Metric','State','Source'],rows):'<div class="empty">Selected router is currently disabled.</div>';
+$('dvOut').innerHTML='<b>Mode:</b> '+mode+' · <b>round:</b> '+round+' · <b>viewing:</b> '+v+(dead?' · <b>disabled:</b> '+dead:'')+'<br><span style="color:#a8a29e">'+(mode==='rip'?'RIP: hop count, 16=unreachable. Split horizon/poison limit count-to-infinity.':'Composite: lower cost wins; illustrative bandwidth+delay weighting.')+' Educational model.</span>';
+INS.s={title:'Distance vector',rows:[['Mode',mode],['Round',round],['View',v],['Split',split?'on':'off'],['Poison',poison?'on':'off']],note:'Bellman-Ford teaching model.'};renderIns();}
+$('dvStep').onclick=function(){doRound();logAdd('dvLog','Round '+round+' complete','ok');draw();};
+$('dvConv').onclick=function(){converge();logAdd('dvLog','Converged after '+round+' rounds','ok');draw();};
+$('dvReset').onclick=function(){dead=null;cti=false;$('dvDead').value='none';$('dvCti').checked=false;init();converge();$('dvLog').innerHTML='';draw();};
+$('dvMode').addEventListener('change',function(){mode=this.value;applyFailure(dead);draw();});
+$('dvView').addEventListener('change',draw);
+$('dvDead').addEventListener('change',function(){dead=this.value==='none'?null:this.value;applyFailure(dead);draw();});
+$('dvSplit').addEventListener('change',function(){split=this.checked;applyFailure(dead);draw();});
+$('dvPoison').addEventListener('change',function(){poison=this.checked;applyFailure(dead);draw();});
+$('dvPRev').addEventListener('change',function(){poisonRev=this.checked;applyFailure(dead);draw();});
+$('dvCti').addEventListener('change',function(){cti=this.checked;if(cti){split=false;$('dvSplit').checked=false;poison=false;$('dvPoison').checked=false;poisonRev=false;$('dvPRev').checked=false;logAdd('dvLog','CTI scenario: split horizon OFF, poison OFF. Disable a router and step rounds.','warn');}if(dead)applyFailure(dead);draw();});
+init();converge();draw();}
+function simSPF(host){
+var src='R1',idx=0,res=null;
+host.innerHTML='<div class="lab"><div class="labtop">'+stepBar('sp',1)+'<button class="btn" id="spRecalc" type="button">Recalculate</button><button class="btn" id="spToggle" type="button">Toggle selected node</button></div><div class="labstage" id="spStage"></div><div class="labctl">'
++ctlS('spSrc','Source router',TOPO.nodes.map(function(n){return [n.id,n.id];}),'R1')
++ctlS('spLink','Edit link',TOPO.links.map(function(l,i){return [i,l.a+'—'+l.b];}),0)
++ctlR('spCost','Link cost',1,20,TOPO.links[0].c,'')
++ctlS('spNode','Node to toggle',TOPO.nodes.map(function(n){return [n.id,n.id];}),'R6')
++'</div><div class="labout" id="spOut"></div><div id="spTbl"></div><div class="dcap">Dijkstra on the SAME shared topology as the DV lab. Edit costs/nodes here and compare with distance-vector results.</div></div>';
+function recalc(){res=dijkstra(src);idx=0;ctl.upd();}
+function draw(){var st=res.steps[Math.min(idx,res.steps.length-1)];
+drawTopo('spStage',st.tree,null);
+var rows=Object.keys(st.dist).map(function(k){return [k,st.dist[k]===Infinity?'∞':st.dist[k],st.visited[k]?'visited':(st.cur===k?'current':'candidate')];});
+$('spTbl').innerHTML=rows.length?tbl(['Node','Candidate dist','Status'],rows):'';
+$('spOut').innerHTML='<b>Step '+(idx+1)+'/'+res.steps.length+':</b> '+esc(st.m)+'<br><b>Source:</b> '+src+'<br><span style="color:#a8a29e">Amber edges = shortest-path tree. Final next-hop table appears at the last step.</span>';
+if(idx>=res.steps.length-1&&Object.keys(res.dist).length){$('spTbl').innerHTML+=tbl(['Dest','Next hop','Cost','Path'],nextHopTable(src,res.prev,res.dist));}
+INS.s={title:'Dijkstra SPF',rows:[['Source',src],['Step',(idx+1)+'/'+res.steps.length],['Settled',Object.keys(st.visited).length]],note:'SPF on shared topology.'};renderIns();}
+var ctl=wireSteps('sp',function(){return res.steps.length;},function(){return idx;},function(v){idx=v;},draw);
+$('spRecalc').onclick=recalc;
+$('spSrc').addEventListener('change',function(){src=this.value;recalc();});
+$('spLink').addEventListener('change',function(){var l=TOPO.links[+this.value];$('spCost').value=l.c;$('spCostV').textContent=l.c;});
+$('spCost').addEventListener('input',function(){var l=TOPO.links[+$('spLink').value];l.c=+this.value;$('spCostV').textContent=this.value;recalc();});
+$('spToggle').onclick=function(){var id=$('spNode').value;var n=TOPO.nodes.find(function(x){return x.id===id;});if(n){n.on=!n.on;recalc();}};
+recalc();}
+function simOspf(host,preset){
+var ver=preset==='v3'?'v3':'v2',st='Down';
+var STATES=['Down','Init','2-Way','ExStart','Exchange','Loading','Full'];
+host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">OSPF'+(ver==='v3'?'v3':'v2')+' adjacency</span><button class="btn" id="osReset" type="button">↺ Reset</button></div><div class="labstage" id="osStage"></div><div class="labctl">'
++ctlS('osEv','Trigger event',[['hello','Hello received'],['twoway','Two-way established'],['dbd','DBD exchange'],['lsr','Link-state request'],['lsu','Link-state update'],['ack','Acknowledgement'],['dead','Dead timer expiry'],['fail','Interface failure']],'hello')
++'</div><div class="labtop" style="border-top:1px solid var(--lab-line)"><button class="btn primary" id="osFire" type="button">Fire event</button></div><div class="labout" id="osOut"></div><div class="log" id="osLog"></div><div id="osDr"></div><div class="dcap">OSPF neighbor state machine + DR/BDR election exercise. '+(ver==='v3'?'OSPFv3 uses link-local/per-link; states identical.':'OSPFv2 IPv4.')+'</div></div>';
+function transition(ev){var from=st,why='';
+if(ev==='fail'||ev==='dead'){st='Down';why=ev==='dead'?'Dead timer expired → neighbor lost':'Interface failure → adjacency torn down';}
+else if(ev==='hello'){if(st==='Down'){st='Init';why='Hello seen (one-way)';}else{why='Hello refreshes neighbor';}}
+else if(ev==='twoway'){if(st==='Init'){st='2-Way';why='Bidirectional communication confirmed';}else why='Already ≥2-Way';}
+else if(ev==='dbd'){if(st==='2-Way'){st='ExStart';why='Master/slave negotiation begins';}else if(st==='ExStart'){st='Exchange';why='DBD summaries exchanged';}else why='Need 2-Way first';}
+else if(ev==='lsr'){if(st==='Exchange'){st='Loading';why='Requesting missing LSAs';}else why='Need Exchange first';}
+else if(ev==='lsu'){if(st==='Loading'){why='LSAs delivered';}else why='Need Loading first';}
+else if(ev==='ack'){if(st==='Loading'){st='Full';why='LSDB synchronised (LSAck)';}else why='Need Loading first';}
+logAdd('osLog',from+' → '+st+' : '+why,st==='Full'?'ok':'warn');draw();}
+function draw(){var inner='';var n=STATES.length;
+STATES.forEach(function(s,i){var x=30+i*(340/(n-1));inner+='<circle cx="'+x+'" cy="50" r="9" fill="'+(s===st?'#f59e0b':'#2a2620')+'"/><text x="'+x+'" y="76" text-anchor="middle" fill="#a8a29e" font-size="7" font-family="monospace">'+esc(s)+'</text>';});
+$('osStage').innerHTML=svg(400,100,inner);
+$('osOut').innerHTML='<b>State:</b> '+st+' · <b>version:</b> OSPF'+ver+'<br><span style="color:#a8a29e">'+(st==='Full'?'Adjacency Full — LSDBs synchronised.':'Fire events in order: hello → twoway → dbd → dbd → lsr → lsu → ack.')+'</span>';
+INS.s={title:'OSPF adjacency',rows:[['State',st],['Version',ver]],note:'State machine model.'};renderIns();
+drawDR();}
+var drR=[{id:'R1',p:100},{id:'R2',p:200},{id:'R3',p:50},{id:'R4',p:0}];
+function drawDR(){var act=drR.filter(function(r){return r.p>0;}).sort(function(a,b){return b.p-a.p||b.id.localeCompare(a.id);});
+var dr=act[0],bdr=act[1];
+var rows=drR.map(function(r){return [r.id,r.p,r.p===0?'DROther (ineligible)':(dr&&r.id===dr.id?'DR':(bdr&&r.id===bdr.id?'BDR':'DROther'))];});
+$('osDr').innerHTML='<div class="labout"><b>DR/BDR election (broadcast):</b> highest priority wins (0 = ineligible); tie → higher Router ID. No preemption in OSPF DR.<br>'+tbl(['Router','Priority','Role'],rows)+'</div>';}
+$('osFire').onclick=function(){transition($('osEv').value);};
+$('osReset').onclick=function(){st='Down';$('osLog').innerHTML='';draw();};
+draw();}
+function simArch(host,preset){
+var mode=preset==='isis'?'isis':'ospf';
+host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">OSPF vs IS-IS architecture</span></div><div class="labctl">'
++ctlS('arMode','Protocol',[['ospf','OSPF areas'],['isis','IS-IS levels']],mode)
++ctlS('arFlood','Flood from',[['R1','R1'],['R2','R2'],['R3','R3'],['R4','R4']],'R1')
++'</div><div class="labstage" id="arStage"></div><div class="labout" id="arOut"></div><div id="arTbl"></div><div class="dcap">Build a small hierarchy and see which routers share topology info. Educational scope model.</div></div>';
+function draw(){
+var roles=mode==='ospf'?{R1:'Area 1',R2:'ABR (0/1)',R3:'Area 0',R4:'Area 0'}:{R1:'L1 area 49.0001',R2:'L1L2',R3:'L2',R4:'L2'};
+var pos={R1:[60,50],R2:[180,50],R3:[300,50],R4:[300,140]};
+var links=[['R1','R2'],['R2','R3'],['R3','R4']];
+var src=$('arFlood').value;
+var scope={R1:['R1','R2'],R2:['R1','R2','R3','R4'],R3:['R2','R3','R4'],R4:['R2','R3','R4']};
+var recv=scope[src]||[src];
+var inner='';links.forEach(function(l){var p=pos[l[0]],q=pos[l[1]];var hot=recv.indexOf(l[0])>=0&&recv.indexOf(l[1])>=0;inner+=sEdge(p[0],p[1],q[0],q[1],hot?'#f59e0b':'#2a2620',false,'');});
+Object.keys(pos).forEach(function(k){inner+=sNode(pos[k][0],pos[k][1],k,roles[k],recv.indexOf(k)>=0);});
+$('arStage').innerHTML=svg(400,180,inner);
+var rows=Object.keys(roles).map(function(k){return [k,roles[k],recv.indexOf(k)>=0?'receives LSA/LSP':'outside flooding scope'];});
+$('arTbl').innerHTML=tbl(['Router','Role','Flooding from '+src],rows);
+$('arOut').innerHTML='<b>'+(mode==='ospf'?'OSPF: LSAs flood within an area; ABRs summarise between areas. Area 0 is the backbone.':'IS-IS: L1 LSPs flood within an area; L2 carries inter-area. L1L2 routers connect levels.')+'</b><br><span style="color:#a8a29e">Flooding scope differs: OSPF per-area LSDB; IS-IS per-level. Educational model.</span>';
+INS.s={title:'Architecture',rows:[['Protocol',mode],['Flood from',src],['In scope',recv.length]],note:'Flooding-scope model.'};renderIns();}
+$('arMode').addEventListener('change',function(){mode=this.value;draw();});
+$('arFlood').addEventListener('change',draw);
+draw();}
+function simDual(host){
+var costs={N1:10,N2:8,N3:12},failed=null;
+host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">EIGRP DUAL</span><button class="btn" id="duReset" type="button">↺ Reset</button></div><div class="labctl">'
++ctlR('duN1','Cost via N1 (link)',1,30,10,'')+ctlR('duN2','Cost via N2',1,30,8,'')+ctlR('duN3','Cost via N3',1,30,12,'')
++ctlS('duFail','Fail link',[['none','none'],['N1','N1'],['N2','N2'],['N3','N3']],'none')
++'</div><div class="labtop" style="border-top:1px solid var(--lab-line)"><button class="btn primary" id="duRun" type="button">Recompute DUAL</button></div><div class="labout" id="duOut"></div><div id="duTbl"></div><div class="log" id="duLog"></div><div class="dcap">Educational DUAL model: FD/RD, feasibility condition RD&lt;FD, successor/feasible successor, query/reply. Not an interoperable EIGRP implementation.</div></div>';
+function draw(){
+var rd={N1:Math.max(1,costs.N1-2),N2:Math.max(1,costs.N2-2),N3:Math.max(1,costs.N3-2)};
+var paths=['N1','N2','N3'].filter(function(n){return n!==failed;}).map(function(n){return {n:n,total:costs[n],rd:rd[n]};});
+if(!paths.length){$('duOut').innerHTML='<b>All paths failed.</b> Destination unreachable.';$('duTbl').innerHTML='';return;}
+paths.sort(function(a,b){return a.total-b.total;});
+var succ=paths[0],FD=succ.total;
+var fs=paths.slice(1).filter(function(p){return p.rd<FD;});
+var rows=paths.map(function(p){return [p.n,p.total,p.rd,p.rd<FD?'yes':'no',p.n===succ.n?'SUCCESSOR':(p.rd<FD?'feasible successor':'not feasible')];});
+$('duTbl').innerHTML=tbl(['Neighbor','Total (FD cand)','RD','RD<FD?','Role'],rows);
+var msg;
+if(failed){if(fs.length){msg='Link '+failed+' failed → immediate switch to feasible successor '+fs[0].n+' (no queries).';logAdd('duLog','Fast failover to FS '+fs[0].n,'ok');}
+else{msg='Link '+failed+' failed, NO feasible successor → route goes ACTIVE, Query neighbours, Reply, reconverge via '+succ.n+'.';logAdd('duLog','Active: Query/Reply to '+succ.n,'warn');}}
+else{msg='Stable (Passive). Successor '+succ.n+', FD='+FD+'. '+(fs.length?'Feasible successor(s): '+fs.map(function(p){return p.n;}).join(', ')+'.':'No feasible successor — a failure would trigger queries.');}
+$('duOut').innerHTML='<b>FD:</b> '+FD+' · <b>Successor:</b> '+succ.n+'<br>'+esc(msg)+'<br><span style="color:#a8a29e">Feasibility condition RD&lt;FD guarantees the backup is loop-free.</span>';
+INS.s={title:'EIGRP DUAL',rows:[['FD',FD],['Successor',succ.n],['FS',fs.length],['Failed',failed||'none']],note:'DUAL teaching model.'};renderIns();}
+$('duRun').onclick=draw;
+$('duReset').onclick=function(){costs={N1:10,N2:8,N3:12};failed=null;['duN1','duN2','duN3'].forEach(function(id,i){$(id).value=[10,8,12][i];$(id+'V').textContent=[10,8,12][i];});$('duFail').value='none';$('duLog').innerHTML='';draw();};
+[['duN1','N1'],['duN2','N2'],['duN3','N3']].forEach(function(x){bindR(x[0],'',function(){costs[x[1]]=+$(x[0]).value;draw();});});
+$('duFail').addEventListener('change',function(){failed=this.value==='none'?null:this.value;draw();});
+draw();}
+function simBfd(host){
+var v={ltx:50,rrx:100,rtx:50,lrx:100,mult:3},idx=0,trace=[];
+host.innerHTML='<div class="lab"><div class="labtop">'+stepBar('bf',1)+'<button class="btn" id="bfGen" type="button">Simulate loss</button></div><div class="labctl">'
++ctlR('bfLtx','Local desired TX (ms)',10,1000,50,'')+ctlR('bfLrx','Local required RX (ms)',10,1000,100,'')
++ctlR('bfRtx','Remote desired TX (ms)',10,1000,50,'')+ctlR('bfRrx','Remote required RX (ms)',10,1000,100,'')
++ctlR('bfMult','Detect multiplier',1,10,3,'')
++'</div><div class="labout" id="bfOut"></div><div class="log" id="bfLog"></div><div class="dcap">BFD timing model. Detection = multiplier × negotiated interval. BFD detects; the routing protocol acts. Not a universal interval recommendation.</div></div>';
+function gen(){var c=bfdCalc(v);trace=[];
+trace.push({m:'Session Up. A→B tx '+c.txAB+' ms; B→A tx '+c.txBA+' ms.',ok:true});
+trace.push({m:'Normal: control packets exchanged every negotiated interval.',ok:true});
+trace.push({m:'Path fails; packets lost.',ok:false});
+for(var i=1;i<=v.mult;i++)trace.push({m:'Missed packet '+i+'/'+v.mult+' (detect threshold '+c.detectB+' ms)',ok:false});
+trace.push({m:'Detection time '+c.detectB+' ms reached → BFD session DOWN.',ok:false});
+trace.push({m:'BFD notifies client (OSPF/IS-IS/BGP). Client withdraws/recalculates.',ok:true});
+trace.push({m:'Traffic moves to alternate path IF one exists. Convergence adds time beyond detection.',ok:true});
+idx=0;}
+function draw(){var c=bfdCalc(v);var ev=trace[Math.min(idx,trace.length-1)];
+$('bfOut').innerHTML='<b>Negotiated:</b> A→B '+c.txAB+' ms · B→A '+c.txBA+' ms<br><b>Detection:</b> at B '+c.detectB+' ms · at A '+c.detectA+' ms (mult '+v.mult+')<br><b>Step '+(idx+1)+'/'+trace.length+':</b> '+esc(ev?ev.m:'generate')+'<br><span style="color:#a8a29e">Compare: OSPF default Dead 40 s vs BFD ~'+c.detectB+' ms. Detection ≠ full convergence.</span>';
+INS.s={title:'BFD',rows:[['A→B tx',c.txAB+' ms'],['Detect B',c.detectB+' ms'],['Mult',v.mult]],note:'Timing model.'};renderIns();}
+var ctl=wireSteps('bf',function(){return trace.length;},function(){return idx;},function(x){idx=x;},function(){if(idx>0&&trace[idx])logAdd('bfLog',trace[idx].m,trace[idx].ok?'ok':'loss');draw();});
+$('bfGen').onclick=function(){$('bfLog').innerHTML='';gen();ctl.upd();};
+[['bfLtx','ltx'],['bfLrx','lrx'],['bfRtx','rtx'],['bfRrx','rrx'],['bfMult','mult']].forEach(function(x){bindR(x[0],'',function(){v[x[1]]=+$(x[0]).value;gen();ctl.upd();});});
+gen();ctl.upd();}
+function simGw(host,preset){
+var mode=preset||'vrrp',preempt=mode!=='hsrp',down=null,track=false,curMaster=null;
+var R=[{id:'R1',p:150,up:true},{id:'R2',p:100,up:true},{id:'R3',p:50,up:true}];
+host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">Gateway redundancy</span><button class="btn" id="gwReset" type="button">↺ Reset</button></div><div class="labstage" id="gwStage"></div><div class="labctl">'
++ctlS('gwMode','Protocol',[['vrrp','VRRP'],['hsrp','HSRP'],['glbp','GLBP'],['carp','CARP']],mode)
++ctlS('gwDown','Shut router',[['none','none'],['R1','R1'],['R2','R2'],['R3','R3']],'none')
++ctlR('gwP1','R1 priority/skew',0,255,150,'')+ctlR('gwP2','R2 priority/skew',0,255,100,'')
++ctlC('gwPre','Preemption',preempt)+ctlC('gwTrack','Track uplink (R1 loses 60)',false)
++ctlS('gwLb','GLBP load method',[['rr','round-robin'],['hd','host-dependent'],['wt','weighted']],'rr')
++'</div><div class="labtop" style="border-top:1px solid var(--lab-line)"><button class="btn primary" id="gwFail" type="button">Fail active</button><button class="btn" id="gwRestore" type="button">Restore</button></div><div class="labout" id="gwOut"></div><div id="gwTbl"></div><div class="log" id="gwLog"></div><div class="dcap">Each protocol has distinct election/packets. GLBP shows multiple forwarders + per-host MACs. CARP state sync (pfsync) is separate.</div></div>';
+function eff(){return R.map(function(r){var p=r.p;if(track&&r.id==='R1')p=Math.max(0,p-60);return {id:r.id,p:p,up:r.up&&r.id!==down};});}
+function draw(){
+var e=eff(),alive=e.filter(function(r){return r.up;});
+var inner='';var pos={R1:[80,40],R2:[200,40],R3:[320,40]};
+var vip='10.0.0.1';
+var sorted=alive.slice().sort(function(a,b){return mode==='carp'?(a.p-b.p||a.id.localeCompare(b.id)):(b.p-a.p||b.id.localeCompare(a.id));});
+var currentAlive=alive.find(function(r){return r.id===curMaster;});
+var master=(!preempt&&currentAlive)?currentAlive:(sorted[0]||null);
+curMaster=master?master.id:null;
+var roles={};
+if(mode==='carp'){e.forEach(function(r){roles[r.id]=!r.up?'DOWN':(master&&r.id===master.id?'MASTER':'BACKUP');});}
+else{var standby=sorted.find(function(r){return !master||r.id!==master.id;});
+e.forEach(function(r){roles[r.id]=!r.up?'DOWN':(master&&r.id===master.id?(mode==='hsrp'?'Active':(mode==='glbp'?'AVG':'Master')):(mode==='hsrp'?(standby&&r.id===standby.id?'Standby':'Listen'):(mode==='glbp'?'AVF':'Backup')));});}
+Object.keys(pos).forEach(function(k){inner+=sNode(pos[k][0],pos[k][1],k,roles[k],master&&k===master.id,!e.find(function(r){return r.id===k;}).up);});
+inner+=sNode(200,130,'VIP '+vip,mode==='glbp'?'multiple VMACs':'virtual MAC',true);
+['H1','H2','H3','H4'].forEach(function(h,i){inner+=sNode(60+i*90,170,h,'',false);});
+$('gwStage').innerHTML=svg(400,200,inner);
+var vmac=mode==='vrrp'?'00:00:5E:00:01:01':mode==='hsrp'?'00:00:0C:07:AC:01':mode==='carp'?'00:00:5E:00:01:01':'0007.b400.0101..04';
+var rows=e.map(function(r){return [r.id,r.p,roles[r.id]];});
+var hostRows='';
+if(mode==='glbp'){var meth=$('gwLb').value;var avfs=alive.slice(0,4);
+var wtPool=[];if(meth==='wt'&&avfs.length){var totalW=avfs.reduce(function(s,x){return s+Math.max(1,x.p);},0);
+avfs.forEach(function(x){var slots=Math.max(1,Math.round(4*(Math.max(1,x.p)/totalW)));for(var k=0;k<slots;k++)wtPool.push(x);});}
+hostRows=tbl(['Host','Assigned AVF MAC','Forwarder'],['H1','H2','H3','H4'].map(function(h,i){
+var avf=!avfs.length?null:(meth==='wt'?wtPool[i%wtPool.length]:avfs[i%avfs.length]);
+var avfNum=avf?(R.findIndex(function(x){return x.id===avf.id;})+1):0;
+return [h,avf?'0007.b400.010'+avfNum:'—',avf?avf.id:'—'];}));}
+$('gwTbl').innerHTML=tbl(['Router','Priority/skew','Role'],rows)+hostRows;
+var note=mode==='glbp'?'AVG answers ARP with per-AVF MACs → load shared. AVG/AVF roles distinct from HSRP.':mode==='carp'?'advskew election (lowest wins). pfsync (separate) syncs firewall state.':'One active gateway; backups idle. '+(mode==='hsrp'?'Preempt OFF by default (enable for failback).':'Preempt ON by default.');
+$('gwOut').innerHTML='<b>'+mode.toUpperCase()+'</b> · VIP '+vip+' · VMAC '+vmac+'<br><b>Active/Master:</b> '+(master?master.id:'none')+' · <b>preempt:</b> '+(preempt?'on':'off')+'<br><span style="color:#a8a29e">'+note+'</span>';
+INS.s={title:'Gateway redundancy',rows:[['Mode',mode],['Master',master?master.id:'none'],['Preempt',preempt?'on':'off'],['Down',down||'none']],note:'Election model.'};renderIns();}
+$('gwMode').addEventListener('change',function(){mode=this.value;curMaster=null;draw();});
+$('gwDown').addEventListener('change',function(){down=this.value==='none'?null:this.value;if(down)logAdd('gwLog',down+' shut down → failover','loss');draw();});
+[['gwP1',0],['gwP2',1]].forEach(function(x){bindR(x[0],'',function(){R[x[1]].p=+$(x[0]).value;draw();});});
+$('gwPre').addEventListener('change',function(){preempt=this.checked;draw();});
+$('gwTrack').addEventListener('change',function(){track=this.checked;if(track)logAdd('gwLog','R1 uplink tracked → priority −60','warn');draw();});
+$('gwLb').addEventListener('change',draw);
+$('gwFail').onclick=function(){if(curMaster){down=curMaster;$('gwDown').value=down;logAdd('gwLog','Active '+down+' failed','loss');draw();}};
+$('gwRestore').onclick=function(){down=null;$('gwDown').value='none';logAdd('gwLog','Restored. '+(preempt?'Preempt ON → higher priority reclaims.':'Preempt OFF → current active ('+(curMaster||'none')+') stays.'),'ok');draw();};
+$('gwReset').onclick=function(){down=null;track=false;preempt=mode!=='hsrp';curMaster=null;R[0].p=150;R[1].p=100;$('gwDown').value='none';$('gwTrack').checked=false;$('gwPre').checked=preempt;$('gwP1').value=150;$('gwP1V').textContent=150;$('gwP2').value=100;$('gwP2V').textContent=100;$('gwLog').innerHTML='';draw();};
+draw();}
+function simInt(host){
+var igp='ospf',bfd=true,fhrp='vrrp',idx=0,trace=[];
+host.innerHTML='<div class="lab"><div class="labtop">'+stepBar('it',1)+'<button class="btn" id="itGen" type="button">Run scenario</button></div><div class="labctl">'
++ctlS('itIgp','IGP',[['ospf','OSPF'],['isis','IS-IS']],'ospf')
++ctlS('itFhrp','FHRP',[['vrrp','VRRP'],['hsrp','HSRP'],['glbp','GLBP']],'vrrp')
++ctlS('itFail','Failure',[['corelink','Core link'],['router','Core router C1'],['adj','Routing adjacency'],['gw','Gateway (D1)'],['bfd','BFD session']],'corelink')
++ctlC('itBfd','BFD enabled',true)
++'</div><div class="labstage" id="itStage"></div><div class="labout" id="itOut"></div><div class="log" id="itLog"></div><div class="dcap">Integrated model: detection (BFD/hello), route convergence (SPF), gateway failover (FHRP) are SEPARATE events. Approximate interruption is illustrative.</div></div>';
+function gen(){trace=[];igp=$('itIgp').value;fhrp=$('itFhrp').value;bfd=$('itBfd').checked;var f=$('itFail').value;
+var det=bfd?0.15:(igp==='ospf'?40:30);
+trace.push({m:'Normal: hosts → D1 (gateway) → C1 → core. IGP '+igp+', FHRP '+fhrp+(bfd?', BFD on.':'.'),ok:true});
+trace.push({m:'Failure injected: '+f+'.',ok:false});
+if(f==='gw'){trace.push({m:'Gateway D1 fails. FHRP '+fhrp+' detects via hello/hold (~'+(fhrp==='vrrp'?3:10)+' s).',ok:false});
+trace.push({m:'D2 becomes active gateway; GARP/VMAC update. Hosts resume via D2.',ok:true});
+trace.push({m:'Approx interruption ≈ '+(fhrp==='vrrp'?3:10)+' s (FHRP), independent of IGP.',ok:true});}
+else{trace.push({m:'Detection: '+(bfd?'BFD session Down in ~'+det+' s.':'IGP hello/dead timer ~'+det+' s.'),ok:false});
+trace.push({m:'IGP '+igp+' notified → LSA/LSP flood → SPF rerun → RIB/FIB update.',ok:true});
+trace.push({m:'Traffic moves to alternate path via C2 (ECMP/redundant uplink).',ok:true});
+trace.push({m:'Approx interruption ≈ '+nf(det+0.2,2)+' s (detection + convergence). Gateway role unchanged.',ok:true});}
+trace.push({m:'Recovery: restore component; IGP re-adjacencies; FHRP failback if preempt.',ok:true});
+idx=0;}
+function draw(){var inner='';var f=$('itFail').value;
+inner+=sNode(60,40,'C1','core',false,f==='router');
+inner+=sNode(200,40,'C2','core',false);
+inner+=sNode(60,120,'D1','dist/gw',true,f==='gw');
+inner+=sNode(200,120,'D2','dist/gw',false);
+inner+=sEdge(60,57,60,103,'#2a2620',false,'');inner+=sEdge(200,57,200,103,'#2a2620',false,'');
+inner+=sEdge(100,40,160,40,'#2a2620',f==='corelink','core');
+inner+=sNode(130,170,'Hosts','access',false);
+$('itStage').innerHTML=svg(280,200,inner);
+var ev=trace[Math.min(idx,trace.length-1)];
+$('itOut').innerHTML='<b>Timeline step '+(idx+1)+'/'+trace.length+':</b> '+esc(ev?ev.m:'run scenario')+'<br><span style="color:#a8a29e">Detection ≠ convergence ≠ gateway failover. Each has its own timer and mechanism.</span>';
+INS.s={title:'Integrated HA',rows:[['IGP',igp],['FHRP',fhrp],['BFD',bfd?'on':'off'],['Failure',f]],note:'Integrated timeline model.'};renderIns();}
+var ctl=wireSteps('it',function(){return trace.length;},function(){return idx;},function(x){idx=x;},function(){if(idx>0&&trace[idx])logAdd('itLog',trace[idx].m,trace[idx].ok?'ok':'loss');draw();});
+$('itGen').onclick=function(){$('itLog').innerHTML='';gen();ctl.upd();};
+$('itIgp').addEventListener('change',function(){gen();ctl.upd();});
+$('itFhrp').addEventListener('change',function(){gen();ctl.upd();});
+$('itFail').addEventListener('change',function(){gen();ctl.upd();});
+$('itBfd').addEventListener('change',function(){gen();ctl.upd();});
+gen();ctl.upd();}
+/* ============ 7 · calculators ============ */
+function calcRip(host){var hops=5;
+host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">RIP metric calculator</span></div><div class="labctl">'+ctlR('rpH','Hop count',1,20,5,'')+'</div><div class="labout" id="rpOut"></div></div>';
+function d(){var usable=hops<=15;$('rpOut').innerHTML='<b>Hops:</b> '+hops+' · <b>metric:</b> '+(hops>=16?'16 (unreachable)':hops)+'<br><b>Usable:</b> '+(usable?'<span style="color:#10b981">yes</span>':'<span style="color:#f87171">NO — beyond 15-hop diameter</span>')+'<br><span style="color:#a8a29e">Hop count ignores bandwidth: a 2-hop 10 Mbps path beats a 3-hop 1 Gbps path. That is why hop-count can be suboptimal.</span>';INS.s={title:'RIP metric',rows:[['Hops',hops],['Usable',usable?'yes':'no']],note:'15-hop limit.'};renderIns();}
+bindR('rpH','',function(){hops=+$('rpH').value;d();});d();}
+function calcOspf(host){var ref=100,bw=100;
+host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">OSPF cost calculator</span></div><div class="labctl">'+ctlR('ocRef','Reference bw (Mbps)',100,100000,100,'',100)+ctlR('ocBw','Interface bw (Mbps)',1,100000,100,'',1)+'</div><div class="labout" id="ocOut"></div></div>';
+function d(){var cost=Math.max(1,Math.round(ref/bw));$('ocOut').innerHTML='<b>Cost = max(1, ref/bw) = max(1, '+ref+'/'+bw+') = '+cost+'</b><br><span style="color:#a8a29e">Default ref 100 Mbps makes all ≥100 Mbps links cost 1. Raise reference consistently network-wide (e.g. 100000 for 100 Gbps) or fast links look identical. Platform minimums/rounding vary.</span>';INS.s={title:'OSPF cost',rows:[['Ref',ref+' Mbps'],['BW',bw+' Mbps'],['Cost',cost]],note:'Simplified cost.'};renderIns();}
+bindR('ocRef','',function(){ref=+$('ocRef').value;d();});bindR('ocBw','',function(){bw=+$('ocBw').value;d();});d();}
+function calcPath(host){
+host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">Dijkstra path calculator</span></div><div class="labctl"><div class="ctl" style="grid-column:1/-1"><div class="ctlrow"><label for="cpG">Graph (one edge per line: A B cost)</label></div><textarea id="cpG" rows="6">A B 4
+A C 2
+B C 1
+B D 5
+C D 8
+C E 10
+D E 2
+D F 6
+E F 3</textarea></div>'+ctlS('cpSrc','Source',[['A','A']],'A')+'</div><div class="labtop" style="border-top:1px solid var(--lab-line)"><button class="btn primary" id="cpRun" type="button">Calculate</button></div><div class="labout" id="cpOut"></div><div id="cpTbl"></div></div>';
+function run(){var nodes={},edges=[];
+$('cpG').value.split('\n').forEach(function(line){var p=line.trim().split(/\s+/);if(p.length>=3){var a=p[0],b=p[1],c=+p[2];if(!isFinite(c)||c<0)return;nodes[a]=1;nodes[b]=1;edges.push([a,b,c]);}});
+var keys=Object.keys(nodes);
+if(!keys.length){$('cpOut').innerHTML='<b>No valid edges.</b> Enter lines like <code>A B 4</code> with non-negative costs.';$('cpTbl').innerHTML='';return;}
+var src=$('cpSrc').value;if(!nodes[src]){src=keys[0];}
+var a={};keys.forEach(function(k){a[k]=[];});edges.forEach(function(e){a[e[0]].push({to:e[1],c:e[2]});a[e[1]].push({to:e[0],c:e[2]});});
+var dist={},prev={},vis={};keys.forEach(function(k){dist[k]=Infinity;});dist[src]=0;
+while(true){var u=null,best=Infinity;keys.forEach(function(k){if(!vis[k]&&dist[k]<best){best=dist[k];u=k;}});if(u===null)break;vis[u]=1;
+a[u].forEach(function(e){if(dist[u]+e.c<dist[e.to]){dist[e.to]=dist[u]+e.c;prev[e.to]=u;}});}
+var rows=keys.map(function(d){if(d===src)return [esc(d),'self',0];if(dist[d]===Infinity)return [esc(d),'—','∞'];var path=[d],p=prev[d];while(p){path.unshift(p);p=prev[p];}return [esc(d),esc(path.join('→')),dist[d]];});
+$('cpTbl').innerHTML=tbl(['Dest','Path','Cost'],rows);
+$('cpOut').innerHTML='<b>Source:</b> '+esc(src)+' · '+keys.length+' nodes. Undirected non-negative weighted graph.';
+$('cpSrc').innerHTML=keys.map(function(k){return '<option value="'+esc(k)+'"'+(k===src?' selected':'')+'>'+esc(k)+'</option>';}).join('');}
+$('cpRun').onclick=run;$('cpSrc').addEventListener('change',run);run();}
+function calcBfd(host){var v={ltx:50,rrx:100,rtx:50,lrx:100,mult:3};
+host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">BFD detection-time calculator</span></div><div class="labctl">'
++ctlR('cbLtx','Local desired TX (ms)',10,1000,50,'')+ctlR('cbLrx','Local required RX (ms)',10,1000,100,'')+ctlR('cbRtx','Remote desired TX (ms)',10,1000,50,'')+ctlR('cbRrx','Remote required RX (ms)',10,1000,100,'')+ctlR('cbMult','Multiplier',1,10,3,'')+'</div><div class="labout" id="cbOut"></div></div>';
+function d(){var c=bfdCalc(v);$('cbOut').innerHTML='<b>Negotiated A→B tx:</b> max(local desired '+v.ltx+', remote required rx '+v.rrx+') = '+c.txAB+' ms<br><b>Negotiated B→A tx:</b> max(remote desired '+v.rtx+', local required rx '+v.lrx+') = '+c.txBA+' ms<br><b>Detection at B:</b> '+v.mult+' × '+c.txAB+' = '+c.detectB+' ms<br><b>Detection at A:</b> '+v.mult+' × '+c.txBA+' = '+c.detectA+' ms<br><span style="color:#a8a29e">Direction-specific. Compare with routing dead timers (e.g. OSPF 40 s). No single interval is universally appropriate.</span>';INS.s={title:'BFD calc',rows:[['Detect B',c.detectB+' ms'],['Detect A',c.detectA+' ms']],note:'Negotiated timing.'};renderIns();}
+[['cbLtx','ltx'],['cbLrx','lrx'],['cbRtx','rtx'],['cbRrx','rrx'],['cbMult','mult']].forEach(function(x){bindR(x[0],'',function(){v[x[1]]=+$(x[0]).value;d();});});d();}
+function calcFailover(host){var adv=1,mult=3,detect=0,preempt=true;
+host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">Gateway failover estimator</span></div><div class="labctl">'
++ctlR('foAdv','Advertisement/hello (s)',1,10,1,'')+ctlR('foMult','Hold/dead multiplier',2,5,3,'')+ctlR('foDet','Extra detection delay (s)',0,5,0,'',1)+ctlC('foPre','Preemption (failback)',true)+'</div><div class="labout" id="foOut"></div></div>';
+function d(){var hold=adv*mult,total=hold+detect;$('foOut').innerHTML='<b>Hold/dead ≈ '+hold+' s</b> ('+adv+' s × '+mult+')<br><b>Estimated failover ≈ '+nf(total,1)+' s</b> (hold + '+detect+' s detection)<br><b>Failback:</b> '+(preempt?'preempt → higher priority reclaims on restore':'no preempt → current active stays')+'<br><span style="color:#a8a29e">Model, not a vendor guarantee. Tracking, platform timers and GARP/ND update add time. VRRP ~3×adv; HSRP hold default 10 s.</span>';INS.s={title:'Failover',rows:[['Hold',hold+' s'],['Est. failover',nf(total,1)+' s'],['Preempt',preempt?'on':'off']],note:'Estimation model.'};renderIns();}
+bindR('foAdv','',function(){adv=+$('foAdv').value;d();});bindR('foMult','',function(){mult=+$('foMult').value;d();});bindR('foDet','',function(){detect=+$('foDet').value;d();});$('foPre').addEventListener('change',function(){preempt=this.checked;d();});d();}
+function calcAvail(host){var g=99.9,l=99.9;
+host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">Availability estimator</span></div><div class="labctl">'+ctlR('avG','Gateway availability %',90,100,99.9,'',0.1)+ctlR('avL','Link availability %',90,100,99.9,'',0.1)+'</div><div class="labout" id="avOut"></div></div>';
+function d(){var pg=g/100,pl=l/100;
+var single=pg*pl;
+var redunGw=(1-(1-pg)*(1-pg))*pl;
+var redunPath=pg*(1-(1-pl)*(1-pl));
+var both=(1-(1-pg)*(1-pg))*(1-(1-pl)*(1-pl));
+function pct(x){return nf(x*100,4)+'%';}
+$('avOut').innerHTML='<b>Single gateway + single link:</b> '+pct(single)+'<br><b>Redundant gateways (2) + single link:</b> '+pct(redunGw)+'<br><b>Single gateway + redundant links (2):</b> '+pct(redunPath)+'<br><b>Redundant gateways + redundant links:</b> '+pct(both)+'<br><span style="color:#a8a29e">Assumes INDEPENDENT failures and perfect failover. Real failures are often correlated (shared power, same software bug, same fiber). Do not assume independence blindly.</span>';INS.s={title:'Availability',rows:[['Single',pct(single)],['Both redundant',pct(both)]],note:'Independence assumed.'};renderIns();}
+bindR('avG','',function(){g=+$('avG').value;d();});bindR('avL','',function(){l=+$('avL').value;d();});d();}
+function renderToolbox(host,only){
+var tools=[['rip','RIP metric',calcRip],['ospf','OSPF cost',calcOspf],['path','Dijkstra path',calcPath],['bfd','BFD detection',calcBfd],['failover','Gateway failover',calcFailover],['avail','Availability',calcAvail]];
+host.innerHTML='';
+tools.forEach(function(t){if(only&&t[0]!==only)return;var d=el('div','','');d.style.marginBottom='12px';d.innerHTML='<div class="eyebrow" style="margin-bottom:6px">'+esc(t[1])+'</div>';var h=el('div','','');d.appendChild(h);host.appendChild(d);t[2](h);});}
+/* ============ 8 · comparison matrix + catalogue + RIB ============ */
+const MATRIX=[
+['rip','Distance vector','IPv4','Routing','Hop count','Timers (180 s)','Slow','≤15 hops','Low','Legacy'],
+['ripng','Distance vector','IPv6','Routing','Hop count','Timers','Slow','≤15 hops','Low','Legacy'],
+['igrp','Distance vector','IPv4','Routing','BW+delay','Timers (270 s)','Slow','Obsolete','Low','Legacy'],
+['ospfv2','Link state','IPv4','Routing','Cost','Hello/Dead + BFD','Fast (SPF)','Areas','Medium','Current'],
+['ospfv3','Link state','IPv6','Routing','Cost','Hello/Dead + BFD','Fast (SPF)','Areas','Medium','Current'],
+['isis','Link state','IPv4+IPv6','Routing','Wide metric','Hello + BFD','Fast (SPF)','Levels','Medium','Current'],
+['eigrp','Advanced DV','IPv4+IPv6','Routing','BW+delay','Hello/Hold + DUAL','Fast (FS)','Query scope','Medium','Proprietary'],
+['bfd','Failure detection','IPv4+IPv6','Detection','Interval×mult','Sub-second control','Detection only','Per-session','Low','Current'],
+['vrrp','Gateway redundancy','IPv4+IPv6','Gateway','Priority','Adv timeout (~3 s)','~3 s','Per-VRID','Low','Current'],
+['hsrp','Gateway redundancy','IPv4+IPv6','Gateway','Priority','Hello/Hold (10 s)','~10 s','Per-group','Low','Proprietary'],
+['glbp','Gateway + LB','IPv4','Gateway','AVG/AVF weight','Hello/Hold','~10 s','4 AVFs','Medium','Proprietary'],
+['carp','Gateway redundancy','IPv4+IPv6','Gateway','advskew','Adv timeout','~3×advbase','Per-VHID','Low','Niche']
+];
+let mxQ='',mxFam='',mxStatus='',mxNew=false,mxSort=0;
+function renderMatrix(){
+var head=['Protocol','Family','IP','Role','Metric/selection','Failure detection','Convergence','Scale','Complexity','Status'];
+var h='<div class="head"><div class="eyebrow">CROSS-PROTOCOL ENGINEERING</div><h1>Comparison matrix</h1><p>All 12 entries. Filter, search, sort. Convergence depends on implementation/configuration — no fabricated benchmarks.</p></div>';
+h+='<div class="filters"><div><label for="mxQ">Search</label><input id="mxQ" type="search" value="'+esc(mxQ)+'" placeholder="protocol, family, metric"></div><div><label for="mxFam">Family</label><select id="mxFam"><option value="">All</option>'+['Distance vector','Link state','Advanced DV','Failure detection','Gateway redundancy','Gateway + LB'].map(function(f){return '<option'+(mxFam===f?' selected':'')+'>'+f+'</option>';}).join('')+'</select></div><div><label for="mxStatus">Status</label><select id="mxStatus"><option value="">All</option>'+['Current','Legacy','Proprietary','Niche'].map(function(s){return '<option'+(mxStatus===s?' selected':'')+'>'+s+'</option>';}).join('')+'</select></div></div>';
+h+='<div class="chips" style="margin-bottom:10px"><button class="chip'+(mxNew?' on':'')+'" id="mxNew" type="button">NEW only</button></div>';
+h+='<section class="panel"><div class="body" id="mxBody"></div></section>';
+mainEl.innerHTML=h;
+function updateMatrix(){
+var rows=MATRIX.filter(function(r){var c=PROTOCOL_DATA[r[0]];
+if(mxQ&&(c.name+' '+r.join(' ')).toLowerCase().indexOf(mxQ.toLowerCase())<0)return false;
+if(mxFam&&r[1]!==mxFam)return false;
+if(mxStatus&&c.status!==mxStatus)return false;
+if(mxNew&&!c.nw)return false;return true;});
+rows.sort(function(a,b){
+var va=mxSort===0?PROTOCOL_DATA[a[0]].name:String(a[mxSort]);
+var vb=mxSort===0?PROTOCOL_DATA[b[0]].name:String(b[mxSort]);
+return va.localeCompare(vb);});
+$('mxBody').innerHTML=rows.length?'<div class="tablewrap"><table><thead><tr>'+head.map(function(hh,i){return '<th><button class="rowbtn" data-sort="'+i+'" type="button">'+esc(hh)+(mxSort===i?' ▲':'')+'</button></th>';}).join('')+'<th>NEW</th></tr></thead><tbody>'+rows.map(function(r){var c=PROTOCOL_DATA[r[0]];
+return '<tr><td><a class="rowbtn" href="#lesson/'+r[0]+'">'+esc(c.name)+'</a></td>'+r.slice(1).map(function(x){return '<td>'+esc(x)+'</td>';}).join('')+'<td>'+(c.nw?'<span class="tag hot">NEW</span>':'—')+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">No matching protocols.</div>';
+$('mxBody').querySelectorAll('[data-sort]').forEach(function(b){b.onclick=function(){mxSort=+b.dataset.sort;updateMatrix();};});}
+updateMatrix();
+$('mxQ').addEventListener('input',function(){mxQ=this.value;updateMatrix();});
+$('mxFam').addEventListener('change',function(){mxFam=this.value;updateMatrix();});
+$('mxStatus').addEventListener('change',function(){mxStatus=this.value;updateMatrix();});
+$('mxNew').onclick=function(){mxNew=!mxNew;this.classList.toggle('on',mxNew);updateMatrix();};}
+let catQ='',catStatus='';
+function renderCatalogue(){
+var h='<div class="head"><div class="eyebrow">GROUP '+esc(GROUP_NAME)+'</div><h1>Protocol explorer</h1><p>'+esc(GROUP_DESC)+'. Best for: '+esc(GROUP_BEST)+'. 12 protocols, 1 NEW (IGRP). Metadata preserved exactly.</p></div>';
+h+='<div class="filters"><div><label for="catQ">Search</label><input id="catQ" type="search" value="'+esc(catQ)+'" placeholder="name, function, best use"></div><div><label for="catS">Status</label><select id="catS"><option value="">All</option>'+['Current','Legacy','Proprietary','Niche'].map(function(s){return '<option'+(catStatus===s?' selected':'')+'>'+s+'</option>';}).join('')+'</select></div></div>';
+h+='<section class="panel"><div class="body" id="catBody"></div></section>';
+h+='<div class="notice info">IGRP is the only NEW entry (newly added to this workbook, not newly invented). Status labels are workbook classifications, preserved exactly.</div>';
+mainEl.innerHTML=h;
+function updateCat(){
+var ids=ORDER.filter(function(id){var c=PROTOCOL_DATA[id];
+if(catStatus&&c.status!==catStatus)return false;
+if(catQ&&(c.name+' '+c.fn+' '+c.best).toLowerCase().indexOf(catQ.toLowerCase())<0)return false;return true;});
+$('catBody').innerHTML=ids.length?'<div class="tablewrap"><table><thead><tr><th>#</th><th>Protocol</th><th>Category</th><th>Layer</th><th>Function</th><th>Best use</th><th>Status</th><th>NEW</th></tr></thead><tbody>'+ids.map(function(id){var c=PROTOCOL_DATA[id];
+return '<tr><td>'+(ORDER.indexOf(id)+1)+'</td><td><a class="rowbtn" href="#lesson/'+id+'">'+esc(c.name)+'</a></td><td>'+esc(c.cat)+'</td><td>'+esc(c.layer)+'</td><td>'+esc(c.fn)+'</td><td>'+esc(c.best)+'</td><td><span class="tag '+(STATUS_CLS[c.status]||'')+'">'+esc(c.status)+'</span></td><td>'+(c.nw?'<span class="tag hot">NEW</span>':'—')+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">No protocols match the filters.</div>';}
+updateCat();
+$('catQ').addEventListener('input',function(){catQ=this.value;updateCat();});
+$('catS').addEventListener('change',function(){catStatus=this.value;updateCat();});}
+function renderRib(){
+var h='<div class="head"><div class="eyebrow">ROUTING TABLE EXPLORER</div><h1>RIB / FIB explorer</h1><p>See how a protocol computes a table on the shared topology, and how RIB differs from FIB.</p></div>';
+h+='<section class="panel"><div class="body"><div class="grid g2"><div class="mini"><h3>Control plane</h3><p>Routing protocols (RIP/OSPF/EIGRP…) build protocol tables → best routes enter the RIB (by administrative distance) → installed into the FIB.</p></div><div class="mini"><h3>Data plane</h3><p>The FIB is what actually forwards packets. A protocol can know a route that never enters the FIB (higher AD loses).</p></div></div></div></section>';
+h+='<section class="panel"><div class="phead"><div><h2>Compute a table</h2></div></div><div class="body"><div class="filters"><div><label for="ribSrc">Source router</label><select id="ribSrc">'+TOPO.nodes.map(function(n){return '<option>'+n.id+'</option>';}).join('')+'</select></div><div><label for="ribProto">Protocol</label><select id="ribProto"><option value="ospf">OSPF (cost)</option><option value="rip">RIP (hops)</option></select></div></div><div id="ribTbl"></div><div class="notice" style="margin-top:9px"><strong>Administrative distance (illustrative Cisco defaults):</strong> connected 0, static 1, EIGRP 90, OSPF 110, IS-IS 115, RIP 120. Lower wins when multiple protocols offer the same prefix. Vendor-specific.</div></div></section>';
+mainEl.innerHTML=h;
+function d(){var src=$('ribSrc').value,proto=$('ribProto').value;
+if(proto==='ospf'){var r=dijkstra(src);$('ribTbl').innerHTML=Object.keys(r.dist).length?tbl(['Dest','Next hop','Cost','Protocol'],nextHopTable(src,r.prev,r.dist).map(function(x){return [x[0],x[1],x[2],'OSPF (110)'];})):'<div class="empty">Selected source router is disabled in the shared topology.</div>';}
+else{var a=adjList(),dist={},prev={};if(!a[src]){$('ribTbl').innerHTML='<div class="empty">Selected source router is disabled in the shared topology.</div>';return;}
+Object.keys(a).forEach(function(k){dist[k]=Infinity;});dist[src]=0;
+var q=[src];while(q.length){var u=q.shift();a[u].forEach(function(e){if(dist[u]+1<dist[e.to]&&dist[u]+1<=15){dist[e.to]=dist[u]+1;prev[e.to]=u;q.push(e.to);}});}
+$('ribTbl').innerHTML=tbl(['Dest','Next hop','Hops','Protocol'],nextHopTable(src,prev,dist).map(function(x){return [x[0],x[1],x[2]==='∞'?'16 (∞)':x[2],'RIP (120)'];}));}}
+$('ribSrc').addEventListener('change',d);$('ribProto').addEventListener('change',d);d();}
+/* ============ 9 · views ============ */
+function renderInspector(){
+var b=$('insBody');if(!b)return;var t=state.ins,h='';
+if(t==='p'){var d=INS.p;
+if(!d)h='<div class="empty">Open a lesson to see protocol identity and workbook metadata.</div>';
+else{var T=d.tech||{};h='<div class="mini"><h3>'+esc(d.name)+(d.nw?' <span class="tag hot">NEW</span>':'')+'</h3><dl class="kv"><dt>Category</dt><dd>'+esc(d.cat)+'</dd><dt>Status</dt><dd>'+esc(d.status)+'</dd><dt>Layer</dt><dd>'+esc(d.layer)+'</dd><dt>Function</dt><dd>'+esc(d.fn)+'</dd><dt>Best use</dt><dd>'+esc(d.best)+'</dd><dt>Family</dt><dd>'+esc(T.fam||'')+'</dd><dt>IP</dt><dd>'+esc(T.ip||'')+'</dd><dt>Metric</dt><dd>'+esc(T.metric||'')+'</dd><dt>Transport</dt><dd>'+esc(T.tr||'')+'</dd><dt>Messages</dt><dd>'+esc(T.msg||'')+'</dd><dt>Timers</dt><dd>'+esc(T.timers||'')+'</dd><dt>Security</dt><dd>'+esc(T.sec||'')+'</dd><dt>Document</dt><dd>'+esc(T.rfc||'')+'</dd></dl></div><div class="mini"><p>Workbook metadata preserved exactly. NEW = added to this workbook version. Status is a catalogue classification.</p></div>';}}
+else if(t==='s'){var s=INS.s;
+if(!s)h='<div class="empty">No active simulation. Open a lab or lesson.</div>';
+else{h='<div class="mini"><h3>'+esc(s.title)+'</h3><p>'+esc(s.note||'')+'</p></div><div class="mini"><h3>Current parameters</h3><dl class="kv">'+s.rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';}).join('')+'</dl></div><div class="mini"><p>All values are educational model outputs, not measurements.</p></div>';}}
+else if(t==='r'){var r=INS.r;
+if(!r)h='<div class="empty">Open a lesson for limitations and related protocols.</div>';
+else{h='<div class="mini"><h3>When not to use</h3><p>'+esc(r.lim||'')+'</p></div><div class="mini"><h3>Related</h3><div class="chips">'+(r.rel||[]).map(function(x){return '<a class="chip" href="#lesson/'+x+'">'+esc(PROTOCOL_DATA[x].name)+'</a>';}).join('')+'</div></div>';}}
+else{h='<div class="mini"><h3>Local notes</h3><p>Saved in this browser/device only.</p><textarea id="insNotes" style="width:100%;min-height:130px;background:var(--lab-deep);color:var(--lab-text);border:1px solid var(--lab-line);border-radius:4px;padding:6px;font-size:11px">'+esc(state.notes)+'</textarea><button class="btn sm" id="insNotesSave" type="button" style="margin-top:6px">Save notes</button></div>';}
+b.innerHTML=h;
+if(t==='n'){$('insNotesSave').onclick=function(){state.notes=$('insNotes').value.slice(0,60000);save();toast('Notes saved locally');};}}
+const renderIns=renderInspector;
+$('insTabs').addEventListener('click',function(e){var btn=e.target.closest('[data-ins]');if(!btn)return;state.ins=btn.dataset.ins;save();
+$('insTabs').querySelectorAll('.btn').forEach(function(x){x.classList.toggle('on',x===btn);});renderInspector();});
+function renderSimulator(tool,host,preset){
+if(!host)return;
+if(tool==='dv')simDV(host,preset);else if(tool==='spf')simSPF(host);else if(tool==='ospf')simOspf(host,preset);
+else if(tool==='arch')simArch(host,preset);else if(tool==='dual')simDual(host);else if(tool==='bfd')simBfd(host);
+else if(tool==='gw')simGw(host,preset);else if(tool==='integrated')simInt(host);}
+const mainEl=$('main');const COPY=new Map();
+function panel(t,sub,body){return '<section class="panel"><div class="phead"><div><h2>'+esc(t)+'</h2>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div></div><div class="body">'+body+'</div></section>';}
+function tagsFor(id){var c=PROTOCOL_DATA[id];return '<span class="tag '+(STATUS_CLS[c.status]||'')+'">'+esc(c.status)+'</span><span class="tag">'+esc(c.layer)+'</span><span class="tag">'+esc(c.cat)+'</span>'+(c.nw?'<span class="tag hot">NEW</span>':'');}
+function renderLesson(id){
+var l=LESSONS[id],c=PROTOCOL_DATA[id];if(!l){mainEl.innerHTML='<div class="empty">Lesson not found.</div>';return;}
+state.lesson=id;state.opened.add(id);save();
+INS.p=c;INS.r={lim:l.bad.join(' '),rel:l.rel};INS.s=null;
+var sec=SEQUENCE_DATA.find(function(s){return s[2].indexOf(id)>=0;});
+var i=ORDER.indexOf(id),next=ORDER[i+1];
+var h='<div class="crumb"><a href="#overview">overview</a> / sequence '+esc(sec[0])+' / '+esc(l.n)+'</div>';
+h+='<div class="head"><div class="eyebrow">PART 10 / 51 · LESSON '+esc(l.n)+' · '+DIFFS[l.diff]+'</div><h1>'+esc(c.name)+'</h1><p>'+esc(c.fn)+' · '+esc(l.kind)+' · ~'+l.min+' min · best use: '+esc(c.best)+'</p><div class="tags">'+tagsFor(id)+'<span class="tag hot">'+DIFFS[l.diff]+'</span></div>';
+h+='<div class="headact"><button class="btn'+(state.done.has(id)?' on':'')+'" type="button" id="lzDone">'+(state.done.has(id)?'✓ Completed':'Mark complete')+'</button><button class="btn'+(state.marks.has(id)?' on':'')+'" type="button" id="lzMark">'+(state.marks.has(id)?'★ Bookmarked':'Bookmark')+'</button>'+(next?'<a class="btn primary" href="#lesson/'+next+'">Next: '+esc(PROTOCOL_DATA[next].name)+' →</a>':'<a class="btn primary" href="#lab/integrated">Integrated lab →</a>')+'</div></div>';
+h+=panel('1 · Plain-language explanation','','<p>'+esc(l.one)+'</p>');
+h+=panel('2 · The problem it solves','','<p>'+esc(l.problem)+'</p>');
+h+=panel('3 · Historical context','','<p>'+esc(l.history)+'</p>');
+h+=panel('4 · Architecture','','<p>'+esc(l.arch)+'</p>');
+h+=panel('5 · Layer and protocol role','','<p><strong>Workbook layer:</strong> '+esc(c.layer)+' · <strong>Function:</strong> '+esc(c.fn)+'</p><p>'+esc(l.role)+'</p>');
+h+=panel('6 · Main devices and components','','<ul class="clean">'+l.devices.map(function(d){return '<li><strong>'+esc(d[0])+':</strong> '+esc(d[1])+'</li>';}).join('')+'</ul>');
+h+=panel('7 · Control-plane operation','','<p>'+esc(l.control)+'</p>');
+h+=panel('8 · Packet / message types','','<p>'+esc(l.packets)+'</p>'+(l.pkt?'<pre class="pseudo" style="margin-top:9px">'+esc(l.pkt)+'</pre>':''));
+h+=panel('9 · Neighbor / adjacency formation','','<p>'+esc(l.neighbor)+'</p>');
+h+=panel('10 · Metric or election mechanism','','<p>'+esc(l.metric)+'</p>'+(l.worked?'<div class="notice info" style="margin-top:9px"><strong>Worked example:</strong> '+esc(l.worked)+'</div>':''));
+h+=panel('11 · Route / gateway state changes','','<div class="chips">'+l.states.map(function(s){return '<span class="tag hot">'+esc(s)+'</span>';}).join('')+'</div><p style="margin-top:9px">'+esc(l.stateNote)+'</p>');
+h+=panel('12 · Failure handling','','<p>'+esc(l.failure)+'</p>');
+h+=panel('13 · Convergence behavior','','<p>'+esc(l.convergence)+'</p>');
+h+=panel('14 · Security considerations','','<p>'+esc(l.security)+'</p>');
+h+=panel('15 · Advantages','','<ul class="clean">'+l.good.map(function(g){return '<li class="good">'+esc(g)+'</li>';}).join('')+'</ul>');
+h+=panel('16 · Limitations','','<ul class="clean">'+l.bad.map(function(b){return '<li class="bad">'+esc(b)+'</li>';}).join('')+'</ul>');
+h+=panel('17 · Deployment examples','','<ul class="clean">'+l.apps.map(function(a){return '<li><strong>'+esc(a[0])+':</strong> '+esc(a[1])+'</li>';}).join('')+'</ul>');
+h+=panel('18 · Comparison with related protocols','','<p>'+esc(l.compare)+'</p>');
+h+=panel('19 · Troubleshooting workflow','','<ol class="steps">'+l.trouble.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ol>');
+h+=panel('20 · Practical lab',l.viz.note,'<div id="lzViz"></div>');
+h+=panel('21 · Knowledge check','Instant feedback; retry anytime. Saved locally.','<div id="lzQuiz"></div>');
+h+=panel('22 · Glossary','','<div class="grid g2">'+l.gloss.map(function(g){return '<div class="mini"><h3>'+esc(g[0])+'</h3><p>'+esc(g[1])+'</p></div>';}).join('')+'</div>');
+h+=panel('References','','<ul class="clean">'+l.refs.map(function(r){return '<li><a href="'+esc(r[1])+'" target="_blank" rel="noopener noreferrer">'+esc(r[0])+'</a></li>';}).join('')+'</ul>');
+h+=panel('Related protocols','','<div class="chips">'+l.rel.map(function(r){return '<a class="chip" href="#lesson/'+r+'">'+esc(PROTOCOL_DATA[r].name)+'</a>';}).join('')+'</div>');
+mainEl.innerHTML=h;
+renderSimulator(l.viz.tool,$('lzViz'),l.viz.preset);
+mountQuiz($('lzQuiz'),id,l.quiz);
+$('lzDone').onclick=function(){if(state.done.has(id))state.done.delete(id);else state.done.add(id);save();renderLesson(id);updateProgress();toast(state.done.has(id)?'Marked complete':'Marked incomplete');};
+$('lzMark').onclick=function(){if(state.marks.has(id))state.marks.delete(id);else state.marks.add(id);save();renderLesson(id);toast('Bookmark toggled');};}
+function renderOverview(){
+INS.p=null;INS.s=null;INS.r=null;
+var next=ORDER.find(function(x){return !state.done.has(x);})||'rip';
+var h='<div class="head"><div class="eyebrow">'+esc(GROUP_DESC)+'</div><h1>Interior Routing &amp; Gateway Redundancy</h1><p>Best for: '+esc(GROUP_BEST)+'. Twelve technologies, six learning sequences, interactive simulators and calculators. PART 10 of 51. Every simulation is an educational model.</p><div class="tags"><span class="tag hot">PART 10 / 51</span><span class="tag good">12 protocols</span><span class="tag info">1 NEW</span><span class="tag">local-first</span></div><div class="headact"><a class="btn primary" href="#lesson/'+next+'">Start / continue →</a><a class="btn" href="#sequences">Learning path</a><a class="btn" href="#catalogue">Explorer</a><a class="btn" href="#compare">Matrix</a></div></div>';
+h+=panel('The central question','','<p><strong>How does a network keep forwarding when a link, router, adjacency or default gateway fails?</strong> Finding the best route (IGP), detecting failure (BFD/timers), choosing an alternate path (SPF/DUAL), and keeping the host\'s gateway alive (VRRP/HSRP/GLBP/CARP) are related but DIFFERENT problems. Gateway redundancy does not replace interior routing, and interior routing does not solve the host\'s default-gateway problem.</p>');
+h+=panel('Learning sequences','Six sequences with progress.',SEQUENCE_DATA.map(function(s){var done=s[2].filter(function(id){return state.done.has(id);}).length;return '<div class="mini" style="margin-bottom:8px"><h3>Sequence '+esc(s[0])+' · '+esc(s[1])+' ('+done+'/'+s[2].length+')</h3><p>'+esc(s[3])+'</p><div class="chips" style="margin-top:6px">'+s[2].map(function(id){var isL=!!LESSONS[id];var name=isL?PROTOCOL_DATA[id].name:(ACT_NAME[id]||id);var href=isL?'#lesson/'+id:'#'+id;return '<a class="chip'+(state.done.has(id)?' on':'')+'" href="'+href+'">'+esc(name)+(isL&&PROTOCOL_DATA[id].nw?' ·NEW':'')+(state.done.has(id)?' ✓':'')+'</a>';}).join('')+'</div></div>';}).join(''));
+h+=panel('Laboratories','','<div class="cards">'+[['lab/dv','Distance-vector'],['lab/spf','Dijkstra SPF'],['lab/ospf','OSPF adjacency'],['lab/arch','OSPF vs IS-IS'],['lab/dual','EIGRP DUAL'],['lab/bfd','BFD detection'],['lab/gw','Gateway redundancy'],['lab/integrated','Integrated enterprise']].map(function(t){return '<a class="card" href="#'+t[0]+'"><div class="n">simulator</div><strong>'+esc(t[1])+'</strong></a>';}).join('')+'</div>');
+h+=panel('Explore more','','<div class="ribbon"><a class="chip" href="#fundamentals">Routing fundamentals</a><a class="chip" href="#rib">RIB explorer</a><a class="chip" href="#toolbox">Toolbox</a><a class="chip" href="#industry">Industry</a><a class="chip" href="#evolution">Evolution</a><a class="chip" href="#research">Research lab</a><a class="chip" href="#security">Security</a><a class="chip" href="#trouble">Troubleshooting</a><a class="chip" href="#quiz">Assessment</a><a class="chip" href="#glossary">Glossary</a><a class="chip" href="#refs">References</a></div>');
+h+='<div class="notice good"><strong>Privacy:</strong> no network calls, no analytics, no device access. Progress/preferences/notes are local to this browser only.</div>';
+mainEl.innerHTML=h;}
+function renderSequences(){
+var h='<div class="head"><div class="eyebrow">SIX LEARNING SEQUENCES</div><h1>Learning path</h1><p>Each sequence has an objective and progress tracking, local to this browser.</p></div>';
+SEQUENCE_DATA.forEach(function(s){var done=s[2].filter(function(id){return state.done.has(id);}).length;
+h+=panel('Sequence '+s[0]+' · '+s[1],s[3]+' ('+done+'/'+s[2].length+')','<div class="cards">'+s[2].map(function(id){var isL=!!LESSONS[id];
+if(isL){var c=PROTOCOL_DATA[id],l=LESSONS[id];return '<a class="card" href="#lesson/'+id+'"><div class="n">lesson '+esc(l.n)+' · '+esc(c.layer)+' · '+esc(c.status)+'</div><strong>'+esc(c.name)+(c.nw?' <span class="tag hot">NEW</span>':'')+(state.done.has(id)?' ✓':'')+'</strong><p>'+esc(c.fn)+'</p></a>';}
+return '<a class="card" href="#'+id+'"><div class="n">activity</div><strong>'+esc(ACT_NAME[id]||id)+(state.done.has(id)?' ✓':'')+'</strong></a>';}).join('')+'</div>');});
+mainEl.innerHTML=h;}
+const CONCEPTS={
+fundamentals:['Routing fundamentals',[['Control vs data plane','Control plane builds routes (protocols, RIB); data plane forwards packets (FIB).'],['RIB vs FIB','RIB holds best routes by AD; FIB is the forwarding table actually used.'],['Protocol table vs RIB','OSPF LSDB / EIGRP topology table are protocol-specific; only best routes enter the RIB.'],['Administrative distance','Tie-breaker between protocols offering the same prefix (vendor-specific).'],['Next hop','The adjacent router to forward to; must be on-link reachable.'],['ECMP','Equal-cost multipath: install several equal-cost paths.'],['Convergence anatomy','Detection → propagation → recalculation → RIB/FIB update. Separate stages.'],['IGP vs EGP','IGP inside one AS (this part); EGP (BGP) between ASes.'],['Metric','Per-protocol cost: hops (RIP), cost (OSPF), composite (EIGRP), wide (IS-IS).'],['Default gateway','Host\'s exit router; a single point of failure without FHRP.']]],
+dv:['Distance-vector routing',[['Bellman-Ford','Each router keeps neighbour-reported distances + link cost.'],['Periodic vs triggered','RIP periodic 30 s; triggered updates send changes immediately.'],['Count-to-infinity','A dead route\'s metric climbs to infinity (16 in RIP).'],['Split horizon','Don\'t re-advertise out the learning interface.'],['Route poisoning','Advertise a failed route as unreachable (16).'],['Poison reverse','Advertise a learned route back as unreachable.'],['Holddown','Ignore worse updates for a period after failure.'],['Hop vs composite','RIP hops; IGRP/EIGRP bandwidth+delay.'],['IPv4 vs IPv6','RIP vs RIPng are separate protocols.'],['Convergence limit','Timer-driven, slow; loops bounded by infinity.']]],
+ls:['Link-state routing',[['LSA/LSP flooding','Every router advertises its links; all build the same DB.'],['LSDB','Per-area (OSPF) / per-level (IS-IS) topology database.'],['SPF / Dijkstra','Compute shortest-path tree from the full topology.'],['Areas vs levels','OSPF Area 0 backbone; IS-IS L1/L2.'],['Adjacency','OSPF Down→Full; IS-IS IIH→Up.'],['DR/BDR vs DIS','OSPF DR/BDR (no preempt); IS-IS DIS (preemptive).'],['Cost/metric','OSPF cost; IS-IS wide metrics.'],['Summarisation','ABR/ASBR (OSPF); L1L2 (IS-IS).'],['External routes','OSPF E1/E2, NSSA; IS-IS up/down.'],['Convergence','Flood + SPF; fast, tunable; BFD accelerates detection.']]],
+adv:['Advanced distance vector',[['DUAL','Diffusing update algorithm keeps loop-free backups.'],['Feasibility condition','RD < FD guarantees a loop-free backup.'],['Successor / FS','Best path / feasible backup.'],['FD / RD','Feasible distance / neighbour\'s reported distance.'],['RTP','Reliable transport for updates/queries.'],['Active vs Passive','Querying vs stable.'],['Query scope','Stub/summarisation bound queries (avoid SIA).'],['Unequal-cost LB','Variance allows unequal-cost load sharing.'],['Composite metric','Bandwidth + delay (wide 64-bit).'],['vs classic DV','Triggered partial updates + feasibility, not periodic full tables.']]],
+fail:['Failure detection',[['Why timers are slow','OSPF Dead 40 s, RIP 180 s — too slow for some needs.'],['BFD','Lightweight sub-second detector, protocol-independent.'],['Detection time','Multiplier × negotiated interval.'],['Async vs echo','Control packets vs looped forwarding test.'],['Single-hop vs multihop','UDP 3784 vs 4784.'],['Detection ≠ convergence','BFD detects; the protocol recalculates.'],['Client notification','BFD tells OSPF/IS-IS/BGP/static.'],['Tuning','Aggressive intervals stress CPU; not universal.'],['Link-state detection','Hellos detect too, but slower.'],['No zero-loss guarantee','Some packets drop before detection + reroute.']]],
+gw:['Gateway redundancy',[['The problem','One configured default gateway = single point of failure.'],['Virtual IP/MAC','Shared address hosts use; moves on failover.'],['Election','Priority (VRRP/HSRP), skew (CARP), AVG/AVF (GLBP).'],['Advertisements','Master/active announces; backups time out.'],['GARP/ND','Update switches/hosts after failover.'],['Preemption','Higher priority reclaims (VRRP on, HSRP off default).'],['Tracking','Lower priority on uplink loss.'],['Split-brain','Filtered adverts → two masters.'],['Load distribution','GLBP shares via multiple virtual MACs.'],['Gateway ≠ routing redundancy','FHRP keeps the gateway alive; IGP keeps paths alive.']]]
+};
+function renderConcept(key){
+var c=CONCEPTS[key];if(!c){mainEl.innerHTML='<div class="empty">Not found.</div>';return;}
+var h='<div class="head"><div class="eyebrow">CONCEPT MODULE</div><h1>'+esc(c[0])+'</h1><p>Key distinctions used throughout Part 10. They are not interchangeable.</p></div>';
+h+='<div class="grid g2">'+c[1].map(function(f){return '<div class="mini"><h3>'+esc(f[0])+'</h3><p>'+esc(f[1])+'</p></div>';}).join('')+'</div>';
+var labMap={fundamentals:'rib',dv:'lab/dv',ls:'lab/spf',adv:'lab/dual',fail:'lab/bfd',gw:'lab/gw'};
+h+='<div class="headact"><a class="btn primary" href="#'+labMap[key]+'">Open related lab →</a></div>';
+mainEl.innerHTML=h;}
+function renderIndustry(){
+var h='<div class="head"><div class="eyebrow">DEPLOYMENT ARCHITECTURES</div><h1>Industry applications</h1><p>Five detailed examples: control plane, data plane, failure, recovery, trade-offs.</p></div>';
+var IND=[
+['Enterprise campus','OSPF areas + redundant distribution + VRRP/HSRP + BFD.','Area 0 core; per-building areas; ABRs summarise.','Hosts → distribution (VRRP VIP) → core → WAN.','Distribution fails → VRRP/HSRP promotes peer; BFD speeds uplink detection.','GARP moves VIP; SPF reruns; traffic resumes via peer.','Complexity vs resilience; tune timers; consistent reference bandwidth.'],
+['ISP backbone','IS-IS L2 core + L1 areas + ECMP + BFD.','L1L2 routers connect areas; wide metrics; TLVs for TE.','Equal-cost paths across core; BFD on every link.','Link fails → BFD Down → IS-IS SPF → ECMP rebalances.','Sub-second detection + fast SPF; overload bit diverts transit.','L2 attack surface; NET planning; wide/narrow consistency.'],
+['Datacenter underlay','IS-IS or OSPF + ECMP + BFD + fast reroute.','Flat link-state; many equal-cost leaf-spine paths.','ECMP hashes flows across spines; BFD detects leaf/spine loss.','Spine fails → BFD → SPF → remaining ECMP paths.','Fast reroute (LFA) pre-computes backups; minimal loss.','Scale of LSDB; SPF cost; consistent metrics.'],
+['Cisco-centric enterprise','EIGRP + HSRP + GLBP.','EIGRP DUAL with feasible successors; stub at edge.','Hosts → HSRP/GLBP VIP → EIGRP core.','Successor fails → FS immediate; HSRP/GLBP gateway failover.','DUAL avoids queries when FS exists; GLBP shares load.','Proprietary lock-in; query scope; K-value consistency.'],
+['Firewall high availability','CARP VIP + pfsync (separate).','CARP master/backup by advskew; HMAC-SHA1 auth.','Traffic → CARP VIP on master firewall.','Master fails → backup promotes; pfsync keeps states IF configured.','Without pfsync, connections drop on failover.','CARP ≠ state sync; test pfsync; shared power is correlated failure.']
+];
+IND.forEach(function(s,i){h+=panel((i+1)+' · '+s[0],'','<ul class="clean"><li><strong>Architecture:</strong> '+esc(s[1])+'</li><li><strong>Control plane:</strong> '+esc(s[2])+'</li><li><strong>Data plane:</strong> '+esc(s[3])+'</li><li class="bad"><strong>Failure scenario:</strong> '+esc(s[4])+'</li><li class="good"><strong>Recovery:</strong> '+esc(s[5])+'</li><li><strong>Trade-offs:</strong> '+esc(s[6])+'</li></ul>');});
+mainEl.innerHTML=h;}
+function renderEvolution(){
+var h='<div class="head"><div class="eyebrow">PROTOCOL EVOLUTION</div><h1>Protocol evolution</h1><p>How interior routing and gateway redundancy developed.</p></div><div class="timeline">';
+var T=[['1988','RIPv1 (RFC 1058) standardises the Unix routed distance-vector protocol.'],['mid-1980s','Cisco IGRP adds a composite metric (proprietary, classful).'],['1990','Integrated IS-IS (RFC 1195) carries IP over the ISO link-state protocol.'],['1993','Cisco EIGRP adds DUAL and triggered updates, superseding IGRP.'],['1997','RIPng (RFC 2080) brings distance-vector to IPv6.'],['1998','OSPFv2 (RFC 2328) and RIPv2 (RFC 2453); VRRP (RFC 2338); HSRP informational RFC 2281.'],['2003','OpenBSD CARP provides open-source gateway redundancy.'],['2005','Cisco GLBP adds gateway load distribution.'],['2008','OSPFv3 (RFC 5340) re-architects OSPF for IPv6.'],['2010','BFD (RFC 5880 series) standardises sub-second detection; VRRPv3 (RFC 5798) unifies IPv4/IPv6.'],['2016','EIGRP partially documented in informational RFC 7868.'],['Today','IGRP removed from IOS; RIP/RIPng legacy; OSPF/IS-IS/EIGRP current; BFD + FHRP standard practice.']];
+T.forEach(function(t){h+='<div class="tl"><div class="yr">'+esc(t[0])+'</div><div class="ev">'+esc(t[1])+'</div></div>';});
+h+='</div>';mainEl.innerHTML=h;}
+function renderResearch(){
+var h='<div class="head"><div class="eyebrow">RESEARCH LAB</div><h1>Research lab</h1><p>Compare distance-vector and SPF on the SAME shared topology, then run guided experiments.</p></div>';
+h+=panel('Experiment 1 · DV vs SPF','Same topology, two algorithms.','<div class="grid g2"><div><div class="eyebrow">Distance vector</div><div id="rsDV"></div></div><div><div class="eyebrow">Dijkstra SPF</div><div id="rsSPF"></div></div></div>');
+h+=panel('Guided experiments','','<ul class="clean"><li class="good"><strong>E1:</strong> In the DV lab, enable Count-to-infinity, disable a router, step rounds → observe metrics climb toward 16.</li><li class="good"><strong>E2:</strong> In SPF, raise one link cost → watch the shortest-path tree change; compare with DV hop-count choice.</li><li class="good"><strong>E3:</strong> In BFD, sweep the multiplier → detection time scales linearly; compare with OSPF 40 s dead.</li><li class="good"><strong>E4:</strong> In GLBP, change load method → hosts get different virtual MACs; fail an AVF → MAC takeover.</li><li class="good"><strong>E5:</strong> In DUAL, set N2 RD ≥ FD → no feasible successor → failure triggers Query/Reply.</li><li class="good"><strong>E6:</strong> In availability, note the independence assumption; correlated failures break the math.</li></ul>');
+mainEl.innerHTML=h;simDV($('rsDV'),'rip');simSPF($('rsSPF'));}
+function renderSecurity(){
+var h='<div class="head"><div class="eyebrow">SECURITY &amp; RELIABILITY</div><h1>Security and operational reliability</h1><p>Encryption, authentication and integrity depend on protocol version, implementation and configuration. A standard is not automatically secure.</p></div>';
+var S=[['Routing authentication','OSPF MD5/SHA, IS-IS HMAC, EIGRP MD5/SHA, RIPv2 MD5. Enable it; plaintext is weak.'],['Control-plane protection','CoPP/rate-limit protocol traffic; protect CPU from BFD/SPF storms.'],['Neighbor security','Passive interfaces on host LANs; filter who can form adjacencies.'],['Route injection/spoofing','Rogue ASBR/LSA/LSP injection; authenticate and filter at boundaries.'],['Redistribution risks','Misconfigured redistribution causes loops/suboptimal routes; use tags, filters, distance.'],['Routing loops','Summarise carefully; avoid mutual redistribution without controls.'],['Default route propagation','Unintended default injection blackholes traffic; control originate-default.'],['OSPF/IS-IS surfaces','OSPF on IP (ACL-filterable); IS-IS on L2 (not IP-filterable) — protect at L2.'],['BFD resources','Aggressive intervals stress control plane; tune per platform; authenticate sessions.'],['Gateway spoofing / LAN security','FHRP relies on LAN trust; port-security, DHCP snooping, DAI; rogue master risk.'],['FHRP protection','VRRPv3 no auth (TTL 255 + LAN security); HSRP/GLBP MD5; CARP HMAC-SHA1.'],['Config management','Version-control configs; consistent reference bandwidth/K-values/timers.'],['Monitoring/logging','Track adjacency changes, BFD flaps, FHRP state, SPF runs; alert on churn.']];
+h+='<div class="grid g2">'+S.map(function(s){return '<div class="mini"><h3>'+esc(s[0])+'</h3><p>'+esc(s[1])+'</p></div>';}).join('')+'</div>';
+mainEl.innerHTML=h;}
+const TROUBLE=[
+['RIP route not appearing','Route absent from table.','Version mismatch, passive interface, ACL, split horizon.','show ip route; show ip protocols (Cisco).',['Verify RIP enabled on both interfaces.','Match v1/v2.','Check passive-interface/ACL.','Check split horizon.','Check metric ≠ 16.'],'Align version; unblock UDP 520; adjust split horizon.','RIP is connectionless; routes arrive via periodic/triggered Responses.'],
+['OSPF stuck in Init','Neighbor stuck Init.','One-way hellos (ACL/multicast).','show ip ospf neighbor (Cisco).',['Check multicast 224.0.0.5 reachable both ways.','Check ACLs.','Verify interface up/up.','Check hello/dead match.'],'Unblock multicast; match timers.','Init means hellos seen but not bidirectional.'],
+['OSPF stuck in ExStart','Stuck ExStart/Exchange.','MTU mismatch.','show ip ospf neighbor; show interface MTU.',['Compare interface MTUs.','Check DBD MTU field.','Align MTU or ip ospf mtu-ignore.'],'Match MTUs.','DBD exchange negotiates MTU; mismatch stalls.'],
+['OSPF area mismatch','No adjacency.','Area ID mismatch in hellos.','show ip ospf interface.',['Compare area IDs.','Check stub flags.','Align area/stub.'],'Correct area config.','Hellos carry area ID; mismatch prevents adjacency.'],
+['OSPF wrong path','Unexpected next hop.','Cost/reference bandwidth.','show ip ospf interface cost.',['Check interface costs.','Check reference bandwidth.','Align reference network-wide.'],'Fix costs/reference.','Cost = ref/bw; inconsistent reference skews paths.'],
+['IS-IS adjacency down','No IS-IS neighbor.','Level/area mismatch, MTU, auth.','show isis neighbors (Cisco).',['Check levels match.','Check area (L1).','Check MTU padding.','Check auth.'],'Align level/area/MTU/auth.','IS-IS runs on L2; IP ACLs don\'t apply.'],
+['EIGRP no feasible successor','Backup not used.','RD ≥ FD.','show ip eigrp topology.',['Read RD vs FD.','Adjust metrics so RD<FD.','Add a feasible path.'],'Engineer a loop-free backup.','FC requires RD strictly < FD.'],
+['BFD flapping','Session up/down repeatedly.','Aggressive timers, CPU, loss.','show bfd neighbors detail.',['Raise intervals.','Check CPU/CoPP.','Check path loss.','Verify multipliers.'],'Tune timers per platform.','Too-aggressive detection false-positives under load.'],
+['VRRP master not changing','Failover doesn\'t happen.','Priority/preempt/filtered adverts.','show vrrp (Cisco/Juniper vary).',['Check priorities.','Check advert reachability.','Check preempt.','Check tracking.'],'Fix priority/adverts.','Backups promote only when adverts stop.'],
+['HSRP not preempting','Higher priority stays standby.','Preempt disabled.','show standby (Cisco).',['Enable preempt.','Check priority.','Check tracking.'],'standby preempt.','HSRP preempt is off by default.'],
+['GLBP forwarder unavailable','AVF not forwarding.','Weight/preempt/AVG.','show glbp (Cisco).',['Check AVF weight.','Check forwarder preempt.','Check AVG election.'],'Fix weighting/preempt.','AVG assigns MACs; AVFs forward.'],
+['CARP election problem','Both MASTER or wrong master.','Filtered adverts, advskew, VHID.','ifconfig carp (OpenBSD).',['Check advskew.','Check multicast reachability.','Check VHID match.','Check HMAC password.'],'Align skew/VHID/auth.','CARP uses advbase+advskew; pfsync is separate.']
+];
+function renderTrouble(){
+var h='<div class="head"><div class="eyebrow">DIAGNOSTIC SKILLS</div><h1>Troubleshooting workbench</h1><p>Twelve interactive cases. Commands are illustrative; platform identified where syntax differs.</p></div>';
+TROUBLE.forEach(function(t,i){h+='<details class="quiz"><summary>'+esc(t[0])+'</summary><div class="ans"><b>Symptoms:</b> '+esc(t[1])+'<br><b>Possible causes:</b> '+esc(t[2])+'<br><b>Observations/commands:</b> '+esc(t[3])+'<br><b>Corrective action:</b> '+esc(t[5])+'<br><b>Underlying behavior:</b> '+esc(t[6])+'<div class="headact"><button class="btn sm" type="button" data-ts="'+i+'">Step-by-step investigation</button></div><div id="ts'+i+'"></div></div></details>';});
+mainEl.innerHTML=h;
+mainEl.querySelectorAll('[data-ts]').forEach(function(b){b.onclick=function(){var i=+b.dataset.ts,t=TROUBLE[i],host=$('ts'+i),k=0;
+function d(){host.innerHTML='<div class="notice info"><b>Step '+(k+1)+'/'+t[4].length+':</b> '+esc(t[4][k])+'</div><div class="headact"><button class="btn sm" id="tsP'+i+'" type="button">← Back</button><button class="btn sm" id="tsN'+i+'" type="button">Next →</button></div>';
+$('tsP'+i).onclick=function(){k=Math.max(0,k-1);d();};$('tsN'+i).onclick=function(){k=Math.min(t[4].length-1,k+1);d();};}
+d();};});}
+const GLOSSARY=[
+['IGP','Interior gateway protocol.','Routing inside one AS.','ospfv2',['EGP','RIB']],
+['RIB','Routing information base.','Best routes by AD.','ospfv2',['FIB','AD']],
+['FIB','Forwarding information base.','Table used to forward.','ospfv2',['RIB','Data plane']],
+['Control plane','Builds routes.','Protocols, RIB.','ospfv2',['Data plane']],
+['Data plane','Forwards packets.','FIB switching.','ospfv2',['Control plane']],
+['Distance vector','Neighbour distances.','Bellman-Ford routing.','rip',['Link state','Count-to-infinity']],
+['Link state','Full topology.','Flooding + SPF.','ospfv2',['LSDB','Dijkstra']],
+['Hop count','Routers crossed.','RIP metric.','rip',['Metric']],
+['Count-to-infinity','Loop climbing to ∞.','DV failure mode.','rip',['Split horizon','Poison']],
+['Split horizon','No re-advertise out learning iface.','Loop prevention.','rip',['Poison reverse']],
+['Poison reverse','Advertise back as unreachable.','Loop prevention.','rip',['Split horizon']],
+['LSA','Link-state advertisement.','OSPF topology unit.','ospfv2',['LSDB']],
+['LSDB','Link-state database.','Per-area topology.','ospfv2',['SPF']],
+['SPF','Shortest path first.','Dijkstra.','ospfv2',['Dijkstra']],
+['Dijkstra','SPF algorithm.','Shortest-path tree.','ospfv2',['SPF']],
+['Area 0','OSPF backbone.','All areas connect.','ospfv2',['ABR']],
+['ABR','Area border router.','Between areas.','ospfv2',['ASBR']],
+['ASBR','Autonomous system boundary router.','Injects externals.','ospfv2',['External route']],
+['DR/BDR','Designated/backup router.','Broadcast adjacency.','ospfv2',['DIS']],
+['DIS','Designated IS.','IS-IS broadcast, preemptive.','isis',['DR/BDR']],
+['NET','NSAP address.','IS-IS area+System ID.','isis',['System ID']],
+['LSP','Link-state PDU.','IS-IS topology unit.','isis',['CSNP']],
+['TLV','Type-length-value.','IS-IS extensibility.','isis',['IPv6']],
+['DUAL','Diffusing update algorithm.','EIGRP loop-free backup.','eigrp',['Feasibility condition']],
+['FD','Feasible distance.','Best metric.','eigrp',['RD']],
+['RD','Reported distance.','Neighbour metric.','eigrp',['FD']],
+['Feasibility condition','RD < FD.','Loop-free backup test.','eigrp',['Feasible successor']],
+['Successor','Best EIGRP path.','Installed route.','eigrp',['Feasible successor']],
+['Feasible successor','Loop-free backup.','Immediate failover.','eigrp',['Successor']],
+['RTP','Reliable transport protocol.','EIGRP delivery.','eigrp',['Query']],
+['BFD','Bidirectional forwarding detection.','Sub-second detector.','bfd',['Detection time']],
+['Detection time','mult × interval.','BFD threshold.','bfd',['Multiplier']],
+['Echo mode','Looped forwarding test.','BFD variant.','bfd',['Async']],
+['FHRP','First-hop redundancy protocol.','Gateway HA.','vrrp',['VIP']],
+['VIP','Virtual IP.','Shared gateway address.','vrrp',['Virtual MAC']],
+['Virtual MAC','Shared MAC.','Moves on failover.','vrrp',['GARP']],
+['VRID','Virtual router ID.','VRRP group.','vrrp',['VHID']],
+['VHID','CARP group ID.','CARP identity.','carp',['VRID']],
+['GARP','Gratuitous ARP.','Updates switches.','vrrp',['Failover']],
+['Preemption','Higher priority reclaims.','Failback.','vrrp',['Priority']],
+['AVG','Active virtual gateway.','GLBP ARP assigner.','glbp',['AVF']],
+['AVF','Active virtual forwarder.','GLBP forwarder.','glbp',['AVG']],
+['advskew','CARP timing offset.','Election.','carp',['advbase']],
+['pfsync','Firewall state sync.','Separate from CARP.','carp',['CARP']],
+['ECMP','Equal-cost multipath.','Load sharing.','ospfv2',['Metric']],
+['AD','Administrative distance.','Protocol preference.','ospfv2',['RIB']],
+['Convergence','Network stabilises.','After change.','ospfv2',['Detection']],
+['Hello timer','Neighbor keepalive.','Adjacency maintenance.','ospfv2',['Dead timer']],
+['Dead timer','Neighbor loss threshold.','Failure detection.','ospfv2',['BFD']],
+['Wide metric','24/32-bit IS-IS metric.','Large networks.','isis',['Narrow metric']],
+['Query','EIGRP diffusing request.','No FS path.','eigrp',['Reply']],
+['Stub','Limits EIGRP queries.','Edge design.','eigrp',['SIA']],
+['SIA','Stuck in active.','EIGRP query timeout.','eigrp',['Query']]
+];
+let glQ='';
+function renderGlossary(){
+var h='<div class="head"><div class="eyebrow">SEARCHABLE TERMS</div><h1>Glossary</h1><p>'+GLOSSARY.length+' terms with plain and technical definitions, linked to lessons.</p></div>';
+h+='<section class="panel"><div class="body"><div class="filters"><div><label for="glQ">Filter</label><input id="glQ" type="search" value="'+esc(glQ)+'" placeholder="e.g. DUAL, FIB, VIP, SPF"></div></div><div class="grid g2" id="glList"></div></div></section>';
+mainEl.innerHTML=h;
+function d(){var q=$('glQ').value.toLowerCase().trim();
+var rows=GLOSSARY.filter(function(g){return !q||(g[0]+' '+g[1]+' '+g[2]).toLowerCase().indexOf(q)>=0;});
+$('glList').innerHTML=rows.length?rows.map(function(g){return '<div class="mini"><h3>'+esc(g[0])+'</h3><p>'+esc(g[1])+'</p><p style="margin-top:4px"><b>Technical:</b> '+esc(g[2])+'</p><div class="chips" style="margin-top:6px"><a class="chip" href="#lesson/'+g[3]+'">'+esc(PROTOCOL_DATA[g[3]].name)+'</a>'+g[4].map(function(x){return '<span class="tag">'+esc(x)+'</span>';}).join('')+'</div></div>';}).join(''):'<div class="empty">No matching term.</div>';}
+$('glQ').addEventListener('input',function(){glQ=this.value;d();});d();}
+function renderRefs(){
+var h='<div class="head"><div class="eyebrow">PRIMARY SOURCES</div><h1>References</h1><p>Official standards and authoritative docs. Links open externally only when clicked; the app works offline.</p></div>';
+var G=[['Distance vector',[['RFC 1058 — RIPv1','https://www.rfc-editor.org/rfc/rfc1058'],['RFC 2453 — RIPv2','https://www.rfc-editor.org/rfc/rfc2453'],['RFC 2080 — RIPng','https://www.rfc-editor.org/rfc/rfc2080'],['RFC 4822 — RIPv2 auth','https://www.rfc-editor.org/rfc/rfc4822'],['Cisco IGRP/EIGRP history','https://www.cisco.com/c/en/us/support/docs/ip/enhanced-interior-gateway-routing-protocol-eigrp/16406-eigrp-toc.html']]],
+['Link state',[['RFC 2328 — OSPFv2','https://www.rfc-editor.org/rfc/rfc2328'],['RFC 5340 — OSPFv3','https://www.rfc-editor.org/rfc/rfc5340'],['RFC 5838 — OSPFv3 AFs','https://www.rfc-editor.org/rfc/rfc5838'],['RFC 7166 — OSPFv3 auth','https://www.rfc-editor.org/rfc/rfc7166'],['RFC 1195 — Integrated IS-IS','https://www.rfc-editor.org/rfc/rfc1195'],['RFC 5308 — IPv6 IS-IS','https://www.rfc-editor.org/rfc/rfc5308'],['RFC 5305 — IS-IS wide metrics','https://www.rfc-editor.org/rfc/rfc5305']]],
+['Advanced DV',[['RFC 7868 — EIGRP (informational)','https://www.rfc-editor.org/rfc/rfc7868']]],
+['Failure detection',[['RFC 5880 — BFD','https://www.rfc-editor.org/rfc/rfc5880'],['RFC 5881 — BFD IPv4/IPv6','https://www.rfc-editor.org/rfc/rfc5881'],['RFC 5883 — BFD multihop','https://www.rfc-editor.org/rfc/rfc5883'],['RFC 7130 — BFD on LAG','https://www.rfc-editor.org/rfc/rfc7130']]],
+['Gateway redundancy',[['RFC 5798 — VRRPv3','https://www.rfc-editor.org/rfc/rfc5798'],['RFC 3768 — VRRPv2','https://www.rfc-editor.org/rfc/rfc3768'],['RFC 2281 — HSRP (informational)','https://www.rfc-editor.org/rfc/rfc2281'],['Cisco GLBP','https://www.cisco.com/c/en/us/support/docs/ip/gateway-load-balancing-protocol-glbp/13920-glbp.html'],['OpenBSD carp(4)','https://man.openbsd.org/carp'],['pfSense HA','https://docs.netgate.com/pfsense/en/latest/highavailability/index.html']]]];
+G.forEach(function(g){h+=panel(g[0],'','<ul class="clean">'+g[1].map(function(r){return '<li><a href="'+esc(r[1])+'" target="_blank" rel="noopener noreferrer">'+esc(r[0])+'</a></li>';}).join('')+'</ul>');});
+h+=panel('Accuracy policy','','<ul class="list"><li>Workbook names, categories, layers, functions, best uses, statuses and the single NEW flag (IGRP) preserved exactly.</li><li>Standardised RFCs distinguished from vendor specs (Cisco HSRP/GLBP, OpenBSD CARP) and informational documents (RFC 2281, 7868).</li><li>BFD detects failures; it does not calculate routes.</li><li>Gateway redundancy ≠ end-to-end path redundancy; CARP ≠ pfsync state sync.</li><li>Timers/defaults vary by vendor/platform; figures here are typical, not guarantees.</li><li>All simulators are educational models, never device measurements.</li></ul>');
+mainEl.innerHTML=h;}
+const FINAL_QUIZ=[
+{q:'A host keeps its default gateway alive via VRRP, but loses reachability to a remote subnet after a core link fails. Why?',o:['VRRP failed','Gateway redundancy does not provide end-to-end path redundancy; the IGP must reconverge','BFD calculates routes'],c:1,x:'FHRP keeps the first hop alive; the IGP handles the rest of the path.'},
+{q:'BFD session goes Down. What happens next?',o:['BFD reroutes traffic','The client routing protocol is notified and recalculates','Nothing until OSPF hello expires'],c:1,x:'BFD detects; the protocol acts.'},
+{q:'EIGRP successor fails and a feasible successor exists. Result?',o:['Query all neighbours','Immediate switch to FS, no queries','Route dropped'],c:1,x:'FS meets RD<FD → loop-free immediate failover.'},
+{q:'OSPF and IS-IS both use SPF. Key architectural difference?',o:['None','OSPF on IP with areas/RID/DR; IS-IS on L2 with levels/NET/DIS','IS-IS is distance-vector'],c:1,x:'Different transport and hierarchy models.'},
+{q:'GLBP differs from HSRP because…',o:['It is open standard','It distributes load across multiple forwarders via different virtual MACs','It uses IPv6 only'],c:1,x:'GLBP = redundancy + load distribution.'},
+{q:'CARP failover drops existing connections. Likely cause?',o:['CARP is broken','pfsync (state sync) not configured','OSPF not running'],c:1,x:'CARP moves the IP; pfsync syncs states separately.'},
+{q:'RIP metric 16 means…',o:['16 usable hops','Unreachable','A backup'],c:1,x:'15 max usable; 16 = infinity.'},
+{q:'OSPFv3 forms adjacency over…',o:['Matching global subnets','Link-local addresses per-link','IPv4'],c:1,x:'Per-link operation.'},
+{q:'Count-to-infinity is mitigated by…',o:['Higher bandwidth','Split horizon, poison reverse, holddown','BFD'],c:1,x:'DV loop-avoidance toolkit.'},
+{q:'Detection, convergence and gateway failover are…',o:['The same event','Separate events with separate timers/mechanisms','All done by BFD'],c:1,x:'Keep them distinct.'},
+{q:'IGRP is marked NEW because…',o:['Newly invented','Newly added to this workbook version','Recommended for new designs'],c:1,x:'Workbook inclusion; it is obsolete.'},
+{q:'Availability math assuming independent failures can mislead because…',o:['Math is wrong','Real failures are often correlated (shared power/software/fiber)','Redundancy never helps'],c:1,x:'Independence is an assumption, not a guarantee.'}
+];
+function renderQuizCenter(){
+var h='<div class="head"><div class="eyebrow">KNOWLEDGE ASSESSMENT</div><h1>Final assessment</h1><p>Scenario-based questions testing understanding, not memorisation. Instant feedback, retry, local scoring. Lesson quizzes live on each lesson.</p>'+activityBtn('quiz')+'</div>';
+h+=panel('Final assessment','12 scenario questions.','<div id="finalQuiz"></div>');
+mainEl.innerHTML=h;mountQuiz($('finalQuiz'),'final',FINAL_QUIZ);wireActivity('quiz');}
+function activityBtn(route){return '<div class="headact"><button class="btn'+(state.done.has(route)?' on':'')+'" type="button" id="actDone">'+(state.done.has(route)?'✓ Activity complete':'Mark activity complete')+'</button></div>';}
+function wireActivity(route){var b=$('actDone');if(b)b.onclick=function(){if(state.done.has(route))state.done.delete(route);else state.done.add(route);save();b.classList.toggle('on',state.done.has(route));b.textContent=state.done.has(route)?'✓ Activity complete':'Mark activity complete';updateProgress();toast('Progress updated');};}
+function renderBookmarks(){
+var h='<div class="head"><div class="eyebrow">SAVED LOCALLY</div><h1>Bookmarks</h1><p>Starred lessons, stored only in this browser and device.</p></div>';
+var items=[...state.marks].filter(function(id){return LESSONS[id];});
+h+=items.length?'<ul class="clean">'+items.map(function(id){return '<li><a href="#lesson/'+id+'">'+esc(PROTOCOL_DATA[id].name)+'</a> <button class="btn sm" type="button" data-unmark="'+id+'" style="float:right">remove</button></li>';}).join('')+'</ul>':'<div class="empty">No bookmarks yet. Use the Bookmark button on a lesson.</div>';
+mainEl.innerHTML=h;
+mainEl.querySelectorAll('[data-unmark]').forEach(function(b){b.onclick=function(){state.marks.delete(b.dataset.unmark);save();renderBookmarks();};});}
+const LAB_TITLES={dv:'Distance-vector routing',spf:'Dijkstra SPF',ospf:'OSPF adjacency',arch:'OSPF vs IS-IS',dual:'EIGRP DUAL',bfd:'BFD detection',gw:'Gateway redundancy',integrated:'Integrated enterprise'};
+function renderLabPage(which){
+var route='lab/'+which;
+var h='<div class="head"><div class="eyebrow">INTERACTIVE LABORATORY · EDUCATIONAL MODEL</div><h1>'+esc(LAB_TITLES[which]||'Laboratory')+'</h1><p>Functioning software models with reset controls. They never access real devices and are not measurements.</p>'+(ACT_NAME[route]?activityBtn(route):'')+'</div><div id="labHost"></div>';
+mainEl.innerHTML=h;renderSimulator(which,$('labHost'));if(ACT_NAME[route])wireActivity(route);}
+function renderToolboxPage(only){
+var h='<div class="head"><div class="eyebrow">ENGINEERING TOOLBOX</div><h1>'+(only==='failover'?'Gateway failover calculator':only==='bfd'?'BFD calculator':'Engineering toolbox')+'</h1><p>Calculators update live. All are models, not vendor guarantees.</p></div><div id="tbHost"></div>';
+mainEl.innerHTML=h;renderToolbox($('tbHost'),only);}
+/* ============ 10 · router, navigation, events, init ============ */
+function updateProgress(){var d=ORDER.concat(ACTIVITIES).filter(function(x){return state.done.has(x);}).length;var pct=Math.round(d/TOTAL_ITEMS*100);
+$('progText').textContent=d+' / '+TOTAL_ITEMS;$('progFill').style.width=pct+'%';$('progBar').setAttribute('aria-valuenow',String(pct));}
+const WORK=[['overview','Overview'],['sequences','Learning path'],['fundamentals','Routing fundamentals'],['dv','Distance-vector routing'],['ls','Link-state routing'],['adv','Advanced distance vector'],['fail','Failure detection'],['gw','Gateway redundancy'],['lab/integrated','Integrated enterprise lab'],['catalogue','Protocol explorer'],['compare','Comparison matrix'],['rib','Routing table explorer'],['lab/spf','SPF calculator'],['lab/bfd','BFD calculator'],['tool/failover','Gateway failover calculator'],['industry','Industry applications'],['evolution','Protocol evolution'],['research','Research lab'],['glossary','Glossary'],['refs','References']];
+const EXTRA=[['lab/dv','Distance-vector lab'],['lab/ospf','OSPF adjacency lab'],['lab/arch','OSPF vs IS-IS lab'],['lab/dual','EIGRP DUAL lab'],['lab/gw','Gateway redundancy lab'],['toolbox','Engineering toolbox'],['security','Security & reliability'],['trouble','Troubleshooting'],['quiz','Final assessment'],['bookmarks','Bookmarks']];
+function renderNavigation(q){
+q=(q||'').toLowerCase();
+var h='<div class="navgroup"><div class="navhead">Workspace</div>'+WORK.map(function(w){return '<button class="navbtn'+(state.route===w[0]?' on':'')+'" type="button" data-nav="'+w[0]+'"><span>'+esc(w[1])+'</span></button>';}).join('')+'</div>';
+h+='<div class="navgroup"><div class="navhead">More tools</div>'+EXTRA.map(function(w){return '<button class="navbtn'+(state.route===w[0]?' on':'')+'" type="button" data-nav="'+w[0]+'"><span>'+esc(w[1])+'</span>'+(state.done.has(w[0])?'<b class="ok">✓</b>':'')+'</button>';}).join('')+'</div>';
+SEQUENCE_DATA.slice(0,5).forEach(function(s){var ls=s[2].filter(function(id){return !q||(PROTOCOL_DATA[id].name+' '+PROTOCOL_DATA[id].fn+' '+LESSONS[id].one).toLowerCase().indexOf(q)>=0;});
+if(!ls.length)return;
+h+='<div class="navgroup"><div class="navhead">'+esc(s[0])+' · '+esc(s[1])+'</div>'+ls.map(function(id){var d=state.done.has(id),m=state.marks.has(id);
+return '<button class="navbtn'+(state.route==='lesson/'+id?' on':'')+'" type="button" data-nav="lesson/'+id+'"><span>'+esc(LESSONS[id].n)+' '+esc(PROTOCOL_DATA[id].name)+'</span><b class="'+(d?'ok':'')+'">'+(d?'✓':m?'★':(PROTOCOL_DATA[id].nw?'N':''))+'</b></button>';}).join('')+'</div>';});
+$('navHost').innerHTML=h;}
+function route(){
+runCleanups();
+var hash=(location.hash||'#overview').slice(1);var parts=hash.split('/');var view=parts[0],arg=parts.slice(1).join('/');
+state.route=hash;save();
+mainEl.innerHTML='';window.scrollTo(0,0);
+try{
+if(view==='lesson')renderLesson(arg);
+else if(view==='sequences')renderSequences();
+else if(view==='catalogue')renderCatalogue();
+else if(view==='compare')renderMatrix();
+else if(view==='rib')renderRib();
+else if(view==='fundamentals'||view==='dv'||view==='ls'||view==='adv'||view==='fail'||view==='gw')renderConcept(view);
+else if(view==='lab')renderLabPage(arg);
+else if(view==='tool')renderToolboxPage(arg);
+else if(view==='toolbox')renderToolboxPage();
+else if(view==='industry')renderIndustry();
+else if(view==='evolution')renderEvolution();
+else if(view==='research')renderResearch();
+else if(view==='security')renderSecurity();
+else if(view==='trouble')renderTrouble();
+else if(view==='quiz')renderQuizCenter();
+else if(view==='glossary')renderGlossary();
+else if(view==='refs')renderRefs();
+else if(view==='bookmarks')renderBookmarks();
+else renderOverview();
+}catch(err){mainEl.innerHTML='<div class="empty">Render error: '+esc(String(err&&err.message||err))+'</div>';}
+renderNavigation($('searchInput').value);updateProgress();renderInspector();
+document.title='aznur / networking protocols lab — '+(view==='lesson'&&PROTOCOL_DATA[arg]?PROTOCOL_DATA[arg].name:'part 10');
+$('sidebar').classList.remove('open');mainEl.focus({preventScroll:true});}
+mainEl.addEventListener('click',function(e){var c=e.target.closest('[data-copy]');if(c){copyText(COPY.get(c.dataset.copy)||'','Copied');return;}
+if(window.innerWidth<900)$('sidebar').classList.remove('open');});
+$('navHost').addEventListener('click',function(e){var b=e.target.closest('[data-nav]');if(b)location.hash=b.dataset.nav;});
+$('menuBtn').onclick=function(){$('sidebar').classList.toggle('open');};
+$('themeSel').addEventListener('change',function(){state.theme=this.value;applyTheme();save();});
+try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',function(){if(state.theme==='system')applyTheme();});}catch(e){}
+$('printBtn').onclick=function(){window.print();};
+$('helpBtn').onclick=function(){modal('Keyboard shortcuts',[['/','Focus search'],['Esc','Close dialogs / mobile menu']].map(function(r){return '<div class="kbdrow"><span>'+esc(r[1])+'</span><kbd>'+esc(r[0])+'</kbd></div>';}).join('')+'<p style="margin-top:10px">Everything runs locally. Progress is saved in this browser and device only. No real router is contacted.</p>',[{label:'Close',primary:true}]);};
+$('bmBtn').onclick=function(){location.hash='bookmarks';};
+$('ovBtn').onclick=function(){location.hash='overview';};
+$('exportBtn').onclick=function(){download('aznur-igp-progress.json',JSON.stringify({v:1,theme:state.theme,lesson:state.lesson,done:[...state.done],marks:[...state.marks],opened:[...state.opened],quiz:state.quiz,notes:state.notes,ins:state.ins,route:state.route,sim:state.sim},null,1),'application/json');toast('Progress exported');};
+$('importBtn').onclick=function(){$('importFile').click();};
+$('importFile').addEventListener('change',function(e){var f=e.target.files[0];e.target.value='';if(!f)return;
+f.text().then(function(txt){var d=JSON.parse(txt);if(!d||d.v!==1)throw new Error('bad');
+confirmDo('Replace current progress with the imported file?',function(){
+state.theme=['system','light','dark'].includes(d.theme)?d.theme:'system';
+state.lesson=typeof d.lesson==='string'?d.lesson:'rip';
+state.done=new Set((d.done||[]).filter(function(x){return typeof x==='string';}));
+state.marks=new Set((d.marks||[]).filter(function(x){return typeof x==='string';}));
+state.opened=new Set((d.opened||[]).filter(function(x){return typeof x==='string';}));
+state.quiz=d.quiz&&typeof d.quiz==='object'?d.quiz:{};
+state.notes=typeof d.notes==='string'?d.notes.slice(0,60000):'';
+state.ins=['p','s','r','n'].includes(d.ins)?d.ins:'p';
+state.sim=d.sim&&typeof d.sim==='object'?d.sim:{};
+applyTheme();save();location.hash=d.route||'overview';route();toast('Import complete');},'Import');
+}).catch(function(){toast('Import failed: not a valid progress file');});});
+$('resetBtn').onclick=function(){confirmDo('Erase all local progress, bookmarks, quiz results and notes? Export first if you want a backup.',function(){
+state.done.clear();state.marks.clear();state.opened.clear();state.quiz={};state.notes='';state.lesson='rip';state.route='overview';state.sim={};
+try{localStorage.removeItem(KEY);}catch(e){}save();location.hash='overview';route();toast('Reset complete');},'Erase');};
+$('modalBg').addEventListener('click',function(e){if(e.target===$('modalBg'))closeModal();});
+$('searchInput').addEventListener('input',function(){renderNavigation(this.value);});
+$('searchInput').addEventListener('keydown',function(e){if(e.key==='Escape'){this.value='';renderNavigation('');this.blur();}});
+document.addEventListener('keydown',function(e){
+if(!$('modalBg').hidden){if(e.key==='Escape')closeModal();return;}
+var tag=(e.target.tagName||'').toUpperCase();if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+if(e.key==='/'){e.preventDefault();$('searchInput').focus();}
+else if(e.key==='Escape')$('sidebar').classList.remove('open');});
+window.addEventListener('hashchange',route);
+/* init */
+load();applyTheme();
+$('insTabs').querySelectorAll('.btn').forEach(function(x){x.classList.toggle('on',x.dataset.ins===state.ins);});
+if(!storeOK)$('storeNote').textContent='Storage unavailable — progress lives in memory for this session only. Use Export to keep it.';
+if(!location.hash)location.hash=state.route||'overview';else route();
+renderInspector();
+})();
+</script>
+</body>
+</html>
