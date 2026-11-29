@@ -12,7 +12,7 @@
 :root{--font:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
 --r:4px;--rs:3px;--rl:6px;color-scheme:dark;
 --bg:#161313;--panel:#1c1818;--panel2:#211d1d;--panel3:#211d1d;--line:#302c2c;--line2:#454040;
---text:#f1eeee;--muted:#9a9898;--subtle:#646262;--accent:#f59e0b;--accent-h:#d97706;--accent-bg:#2b2114;
+--text:#f1eeee;--muted:#aaa4a4;--subtle:#858080;--accent:#f59e0b;--accent-h:#d97706;--accent-bg:#2b2114;
 --good:#10b981;--warn:#f59e0b;--bad:#f87171;--info:#60a5fa;
 --lab-bg:#141110;--lab-deep:#100e0e;--lab-line:#2a2620;--lab-text:#f5f5f4;--lab-muted:#a8a29e;--lab-amber:#fbbf24;
 --side:238px;--insp:270px;--head:60px;}
@@ -24,6 +24,9 @@
 body{background:var(--bg);color:var(--text);font:13.5px/1.55 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button,input,select,textarea{font:inherit;font-family:var(--font)}button{cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--rs)}
+button:disabled{cursor:not-allowed}
+[hidden]{display:none!important}
+#sidebarBackdrop{display:none}
 a{color:var(--accent);text-decoration:none}a:hover{color:var(--accent-h);text-decoration:underline}
 h1,h2,h3,h4{font-weight:600;letter-spacing:-.01em;margin:0}.muted{color:var(--muted)}
 ::selection{background:rgba(245,158,11,.28)}
@@ -46,7 +49,7 @@ select,.btn{border:1px solid var(--line2);background:var(--panel3);color:var(--t
 .btn.primary{background:var(--accent);color:#161313;border-color:var(--accent)}
 .btn.primary:hover{background:var(--accent-h);border-color:var(--accent-h);color:#161313}
 :root[data-theme=light] .btn.primary,:root[data-theme=light] .btn.primary:hover{color:#fdfcfc}
-.btn.sm{padding:4px 8px;font-size:10.5px}.btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.btn.sm{padding:5px 9px;font-size:10.5px;min-height:28px}.btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 #layout{display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--insp);max-width:1900px;margin:0 auto;min-height:calc(100vh - var(--head))}
 aside#sidebar{position:sticky;top:var(--head);height:calc(100vh - var(--head));overflow:auto;border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
@@ -66,6 +69,7 @@ aside#sidebar{position:sticky;top:var(--head);height:calc(100vh - var(--head));o
 .navbtn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid transparent;background:transparent;padding:6px 8px;border-radius:var(--r);color:var(--muted);text-align:left;font-size:11px;min-height:29px;transition:background .1s,color .1s}
 .navbtn:hover{background:var(--panel2);color:var(--text)}
 .navbtn.on{background:var(--accent-bg);border-color:var(--line2);color:var(--text);box-shadow:inset 2px 0 0 var(--accent);font-weight:500}
+.navbtn:focus-visible{outline-offset:-2px}
 .navbtn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .navbtn b{font-size:9px;color:var(--subtle);font-weight:500}.navbtn .ok{color:var(--good)}
 .side-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
@@ -217,15 +221,18 @@ tr:last-child td{border-bottom:0}tbody tr:hover td{background:rgba(245,158,11,.0
 #layout{display:block}
 aside#sidebar{position:fixed;top:0;left:-268px;z-index:40;width:238px;height:100vh;transition:left .18s;box-shadow:0 0 40px rgba(0,0,0,.45)}
 aside#sidebar.open{left:0}
+#sidebarBackdrop{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.48)}
 main{padding:16px 13px 34px}
 .g2,.g3,.g4{grid-template-columns:1fr}
 .head h1{font-size:19px}.tl{grid-template-columns:1fr}
 }
+@media(max-width:600px){.top-actions{width:100%;margin-left:0;justify-content:flex-start;flex-wrap:wrap}.cards{grid-template-columns:1fr}.partpill{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media print{
 .topbar,aside,.headact,.labtop,.labctl,.btn,.toast,.modal-bg,.search,.ribbon,.footer{display:none!important}
 #layout{display:block}main{padding:0;max-width:none}
 .panel,.card,.mini{break-inside:avoid;background:#fff!important;border-color:#ccc!important;color:#111!important}
+thead{display:table-header-group}tr{break-inside:avoid}
 .body>p,.mini p,ul.list,ul.clean li,.head p,.crumb{color:#111!important}
 .pseudo,pre.code,.tablewrap,table,th,td,.labout,.log,.dgbox,.dcap{background:#fff!important;color:#111!important;border-color:#ccc!important}
 body{background:#fff;color:#111}
@@ -234,7 +241,7 @@ body{background:#fff;color:#111}
 </head>
 <body>
 <header class="topbar">
-<button class="btn sm" id="menuBtn" type="button" aria-label="Toggle navigation">☰</button>
+<button class="btn sm" id="menuBtn" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
 <a class="brand" href="#overview"><strong>aznur</strong><span class="brand-slash">/</span><span class="brand-title">networking protocols lab</span></a>
 <span class="partpill">PART 10 / 51</span>
 <div class="top-meta">ROUTING INSIDE ONE ORGANIZATION PLUS FIRST-HOP FAILOVER · ENTERPRISE · CAMPUS · ISP INTERNAL ROUTING</div>
@@ -252,15 +259,16 @@ body{background:#fff;color:#111}
 <div id="layout">
 <aside id="sidebar" aria-label="Curriculum navigation">
 <div class="side-title"><span>Curriculum · Interior Routing &amp; Redundancy</span><span class="pill" id="countPill">12</span></div>
-<div class="search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search lessons…" aria-label="Search lessons"><kbd>/</kbd></div>
+<div class="search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search lessons and tools…" aria-label="Search lessons and tools"><kbd>/</kbd></div>
 <nav id="navHost" aria-label="Lessons and sections"></nav>
 <div class="side-foot">
 <div class="progrow"><span>Progress</span><strong id="progText">0 / 14</strong></div>
 <div class="bar" id="progBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="progFill" style="width:0"></i></div>
 <div class="side-actions"><button class="btn" id="bmBtn" type="button">Bookmarks</button><button class="btn" id="ovBtn" type="button">Overview</button></div>
-<p class="side-note" id="storeNote">Everything runs locally. No network calls, no analytics, no device access. Progress is local to this browser and device, not synced.</p>
+<p class="side-note" id="storeNote">No server connection or analytics. Progress and notes stay in this browser. Import, export, and copy actions run only when you choose them.</p>
 </div>
 </aside>
+<div id="sidebarBackdrop" hidden aria-hidden="true"></div>
 <main id="main" tabindex="-1"></main>
 <aside id="inspector" aria-label="Context inspector">
 <div class="ins-title">Context Inspector</div>
@@ -301,17 +309,7 @@ const state={theme:'system',lesson:'rip',done:new Set(),marks:new Set(),opened:n
 let saveTimer=null;
 function saveNow(){if(!storeOK)return;try{localStorage.setItem(KEY,JSON.stringify({v:1,theme:state.theme,lesson:state.lesson,done:[...state.done],marks:[...state.marks],opened:[...state.opened],quiz:state.quiz,notes:state.notes,ins:state.ins,route:state.route,sim:state.sim}));}catch(e){}}
 function save(){if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,250);}
-function load(){if(!storeOK)return;try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d||d.v!==1)return;
-state.theme=['system','light','dark'].includes(d.theme)?d.theme:'system';
-state.lesson=typeof d.lesson==='string'?d.lesson:'rip';
-state.done=new Set((d.done||[]).filter(x=>typeof x==='string'));
-state.marks=new Set((d.marks||[]).filter(x=>typeof x==='string'));
-state.opened=new Set((d.opened||[]).filter(x=>typeof x==='string'));
-state.quiz=d.quiz&&typeof d.quiz==='object'?d.quiz:{};
-state.notes=typeof d.notes==='string'?d.notes.slice(0,60000):'';
-state.ins=['p','s','r','n'].includes(d.ins)?d.ins:'p';
-state.route=typeof d.route==='string'?d.route:'overview';
-state.sim=d.sim&&typeof d.sim==='object'?d.sim:{};}catch(e){}}
+function load(){if(!storeOK)return;try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(!raw)return;var d=normalizeProgress(raw);applyProgress(d);}catch(e){try{localStorage.removeItem(KEY);}catch(ignore){}}}
 let toastTimer=null,lastFocus=null;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400);}
 function modal(title,html,actions){lastFocus=document.activeElement;$('modalTitle').textContent=title;$('modalBody').innerHTML=html;
@@ -745,30 +743,28 @@ refs:[['OpenBSD carp(4)','https://man.openbsd.org/carp'],['pfSense HA docs','htt
 rel:['vrrp','hsrp','glbp']};
 /* ============ 5 · UI helpers + engines ============ */
 const INS={p:null,s:null,r:null,n:null};
-let cleanups=[];
-function runCleanups(){cleanups.forEach(fn=>{try{fn();}catch(e){}});cleanups=[];}
 function svg(w,h,inner){return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="diagram">'+inner+'</svg>';}
 function sNode(x,y,label,sub,hot,dead){return '<g><rect x="'+(x-40)+'" y="'+(y-17)+'" width="80" height="34" rx="4" fill="'+(dead?'#2a1414':hot?'#2b2114':'#141110')+'" stroke="'+(dead?'#f87171':hot?'#f59e0b':'#454040')+'" stroke-width="'+(hot?1.5:1)+'"/><text x="'+x+'" y="'+(y-1)+'" text-anchor="middle" fill="#f5f5f4" font-size="9.5" font-family="monospace">'+esc(label)+'</text><text x="'+x+'" y="'+(y+11)+'" text-anchor="middle" fill="#a8a29e" font-size="7" font-family="monospace">'+esc(sub||'')+'</text></g>';}
 function sEdge(x1,y1,x2,y2,color,dash,label){var mx=(x1+x2)/2,my=(y1+y2)/2;return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(color||'#2a2620')+'" stroke-width="2"'+(dash?' stroke-dasharray="5 4"':'')+'/>'+(label?'<text x="'+mx+'" y="'+(my-4)+'" text-anchor="middle" fill="#a8a29e" font-size="7" font-family="monospace">'+esc(label)+'</text>':'');}
 function logAdd(id,msg,cls){var lg=$(id);if(!lg)return;var d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;lg.appendChild(d);while(lg.children.length>200)lg.removeChild(lg.firstChild);lg.scrollTop=lg.scrollHeight;}
-function stepBar(pfx,total){return '<button class="btn primary" type="button" id="'+pfx+'Run">▶ Run</button><button class="btn" type="button" id="'+pfx+'Back">⏮</button><button class="btn" type="button" id="'+pfx+'Step">⏭</button><button class="btn" type="button" id="'+pfx+'Reset">↺</button><span class="clock">step <b id="'+pfx+'Idx">1</b>/<span id="'+pfx+'Tot">'+total+'</span></span>';}
+function stepBar(pfx,total){return '<button class="btn primary" type="button" id="'+pfx+'Run">▶ Run</button><button class="btn" type="button" id="'+pfx+'Back">⏮</button><button class="btn" type="button" id="'+pfx+'Step">⏭</button><button class="btn" type="button" id="'+pfx+'Reset">↺</button><span class="clock">step <b id="'+pfx+'Idx">0</b>/'+total+'</span>';}
+const VIEW_CLEANUPS=[];
+function disposeView(){while(VIEW_CLEANUPS.length){try{VIEW_CLEANUPS.pop()();}catch(e){}}}
 function wireSteps(pfx,getTotal,getIdx,setIdx,render){
 var timer=null;
 function stop(){if(timer){clearInterval(timer);timer=null;}var b=$(pfx+'Run');if(b)b.textContent='▶ Run';}
-function syncCount(){var tot=Math.max(1,getTotal());var e=$(pfx+'Idx');if(e)e.textContent=String(Math.min(getIdx()+1,tot));var t=$(pfx+'Tot');if(t)t.textContent=String(tot);}
-function upd(){syncCount();render();}
-$(pfx+'Run').onclick=function(){if(timer){stop();return;}if(getIdx()>=getTotal()-1)setIdx(0);this.textContent='⏸';timer=setInterval(function(){if(getIdx()>=getTotal()-1){stop();return;}setIdx(getIdx()+1);upd();},700);};
+function upd(){var e=$(pfx+'Idx');if(e)e.textContent=String(getIdx());render();}
+$(pfx+'Run').onclick=function(){if(timer){stop();return;}if(getIdx()>=getTotal()-1){setIdx(0);upd();}this.textContent='⏸';timer=setInterval(function(){if(getIdx()>=getTotal()-1){stop();return;}setIdx(getIdx()+1);upd();},700);};
 $(pfx+'Step').onclick=function(){stop();if(getIdx()<getTotal()-1){setIdx(getIdx()+1);upd();}};
 $(pfx+'Back').onclick=function(){stop();if(getIdx()>0){setIdx(getIdx()-1);upd();}};
 $(pfx+'Reset').onclick=function(){stop();setIdx(0);upd();};
-cleanups.push(stop);
-setTimeout(syncCount,0);
-return {stop:stop,upd:upd,syncCount:syncCount};}
+VIEW_CLEANUPS.push(stop);
+return {stop:stop,upd:upd};}
 function ctlR(id,label,min,max,val,unit,step){return '<div class="ctl"><div class="ctlrow"><label for="'+id+'">'+esc(label)+'</label><span class="val" id="'+id+'V">'+val+(unit||'')+'</span></div><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" value="'+val+'"'+(step?' step="'+step+'"':'')+' aria-label="'+esc(label)+'"></div>';}
 function ctlS(id,label,opts,sel){return '<div class="ctl"><div class="ctlrow"><label for="'+id+'">'+esc(label)+'</label></div><select id="'+id+'">'+opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(String(o[0])===String(sel)?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select></div>';}
 function ctlC(id,label,on){return '<div class="ctl"><div class="chk"><label><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'> '+esc(label)+'</label></div></div>';}
 function bindR(id,unit,fn){$(id).addEventListener('input',function(){$(id+'V').textContent=this.value+(unit||'');fn();});}
-function tbl(head,rows){return '<div class="tablewrap" style="margin:0;border:0;border-top:1px solid var(--lab-line);border-radius:0;max-height:260px"><table><thead><tr>'+head.map(function(h){return '<th>'+esc(h)+'</th>';}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';}
+function tbl(head,rows){return '<div class="tablewrap" style="margin:0;border:0;border-top:1px solid var(--lab-line);border-radius:0;max-height:260px"><table><thead><tr>'+head.map(function(h){return '<th>'+esc(h)+'</th>';}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+esc(c)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';}
 function mountQuiz(host,scope,qs){
 state.quiz[scope]=state.quiz[scope]||{};
 var ans=state.quiz[scope],correct=0,answered=0;
@@ -787,21 +783,20 @@ host.querySelectorAll('.qzopt').forEach(function(b){b.onclick=function(){state.q
 const TOPO={nodes:[{id:'R1',on:true},{id:'R2',on:true},{id:'R3',on:true},{id:'R4',on:true},{id:'R5',on:true},{id:'R6',on:true}],
 links:[{a:'R1',b:'R2',c:1,on:true},{a:'R2',b:'R3',c:1,on:true},{a:'R3',b:'R4',c:1,on:true},{a:'R1',b:'R5',c:1,on:true},{a:'R5',b:'R6',c:1,on:true},{a:'R6',b:'R4',c:1,on:true},{a:'R2',b:'R6',c:1,on:true}]};
 const POS={R1:[60,40],R2:[200,40],R3:[340,40],R4:[340,140],R5:[60,140],R6:[200,140]};
+function resetTopology(){TOPO.nodes.forEach(function(n){n.on=true;});TOPO.links.forEach(function(l){l.on=true;l.c=1;});}
 function adjList(){var a={};TOPO.nodes.forEach(function(n){if(n.on)a[n.id]=[];});
 TOPO.links.forEach(function(l){if(!l.on)return;if(!a[l.a]||!a[l.b])return;a[l.a].push({to:l.b,c:l.c});a[l.b].push({to:l.a,c:l.c});});return a;}
 function drawTopo(stageId,hotEdges,deadNodes){var inner='';
-var deadSet=new Set(deadNodes||[]);
-TOPO.nodes.forEach(function(n){if(!n.on)deadSet.add(n.id);});
 TOPO.links.forEach(function(l){if(!l.on)return;var p=POS[l.a],q=POS[l.b];if(!p||!q)return;
-var isDead=deadSet.has(l.a)||deadSet.has(l.b);
-var hot=!isDead&&hotEdges&&hotEdges.some(function(e){return (e[0]===l.a&&e[1]===l.b)||(e[0]===l.b&&e[1]===l.a);});
-inner+=sEdge(p[0],p[1],q[0],q[1],isDead?'#3a2020':(hot?'#f59e0b':'#2a2620'),isDead,String(l.c));});
-TOPO.nodes.forEach(function(n){var p=POS[n.id];var isDead=deadSet.has(n.id);inner+=sNode(p[0],p[1],n.id,isDead?'down':'',false,isDead);});
+var hot=hotEdges&&hotEdges.some(function(e){return (e[0]===l.a&&e[1]===l.b)||(e[0]===l.b&&e[1]===l.a);});
+inner+=sEdge(p[0],p[1],q[0],q[1],hot?'#f59e0b':'#2a2620',false,String(l.c));});
+TOPO.nodes.forEach(function(n){if(!n.on)return;var p=POS[n.id];inner+=sNode(p[0],p[1],n.id,'',false,deadNodes&&deadNodes.indexOf(n.id)>=0);});
 $(stageId).innerHTML=svg(400,180,inner);}
 /* Dijkstra with step trace */
 function dijkstra(src){var a=adjList(),dist={},prev={},visited={},steps=[],tree=[];
-if(!a[src]){return {dist:{},prev:{},steps:[{m:'Source '+src+' is currently disabled.',dist:{},visited:{},tree:[],cur:null}],tree:[]};}
-Object.keys(a).forEach(function(k){dist[k]=Infinity;});dist[src]=0;
+Object.keys(a).forEach(function(k){dist[k]=Infinity;});
+if(!Object.prototype.hasOwnProperty.call(a,src)){steps.push({m:'Source '+src+' is unavailable. Select an active router.',dist:Object.assign({},dist),visited:Object.assign({},visited),tree:[],cur:null});return {dist:dist,prev:prev,steps:steps,tree:tree};}
+dist[src]=0;
 steps.push({m:'Init: dist['+src+']=0, others ∞',dist:Object.assign({},dist),visited:Object.assign({},visited),tree:tree.slice(),cur:null});
 while(true){var u=null,best=Infinity;
 Object.keys(a).forEach(function(k){if(!visited[k]&&dist[k]<best){best=dist[k];u=k;}});
@@ -826,78 +821,77 @@ host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">Distanc
 +ctlS('dvView','View router',TOPO.nodes.map(function(n){return [n.id,n.id];}),'R1')
 +ctlS('dvDead','Disable router',[['none','none']].concat(TOPO.nodes.map(function(n){return [n.id,n.id];})),'none')
 +ctlC('dvSplit','Split horizon',true)+ctlC('dvPoison','Route poisoning',false)+ctlC('dvPRev','Poison reverse',false)+ctlC('dvCti','Count-to-infinity scenario',false)
-+'</div><div class="labout" id="dvOut"></div><div id="dvTbl"></div><div class="log" id="dvLog"></div><div class="dcap">Educational Bellman-Ford model. RIP mode enforces 16=unreachable. Composite mode is illustrative, not IGRP/EIGRP wire format.</div></div>';
++'</div><div class="labout" id="dvOut"></div><div id="dvTbl"></div><div class="log" id="dvLog"></div><div class="dcap">Educational Bellman-Ford model. RIP mode enforces 16=unreachable. Poisoning advertises a failed destination as infinity; poison reverse advertises a learned route back as infinity. Composite mode is illustrative, not IGRP/EIGRP wire format.</div></div>';
 function cap(){return mode==='rip'?16:1000000;}
-function init(){tables={};TOPO.nodes.forEach(function(n){if(!n.on)return;tables[n.id]={};tables[n.id][n.id]={nh:'self',m:0,src:'connected'};});round=0;}
+function seedPoison(){
+if(!poison||!dead)return;
+var inf=cap();
+TOPO.links.forEach(function(link){if(!link.on)return;var neighbour=link.a===dead?link.b:(link.b===dead?link.a:null);if(neighbour&&tables[neighbour])tables[neighbour][dead]={nh:dead,m:inf,src:'poison'};});
+}
+function init(){tables={};TOPO.nodes.forEach(function(n){if(!n.on||n.id===dead)return;tables[n.id]={};tables[n.id][n.id]={nh:'self',m:0,src:'connected'};});round=0;seedPoison();}
 function doRound(){var a=adjList(),INF=cap(),next={};
 TOPO.nodes.forEach(function(n){if(!n.on||n.id===dead)return;next[n.id]=Object.assign({},tables[n.id]||{});});
 Object.keys(next).forEach(function(r){Object.keys(a).forEach(function(nb){if(nb===dead)return;
 var link=a[r].find(function(e){return e.to===nb;});if(!link)return;
-var lc=mode==='rip'?1:link.c;
-var tblNb=tables[nb]||{};
-Object.keys(tblNb).forEach(function(dest){var route=tblNb[dest];
-if(split&&!poisonRev&&route.nh===r)return;
-var m=route.m+lc;if(m>INF)m=INF;
-if(poisonRev&&route.nh===r)m=INF;
+var lc=mode==='rip'?1:link.c,tblNb=tables[nb]||{};
+Object.keys(tblNb).forEach(function(dest){var route=tblNb[dest],m=route.m+lc;
+if(route.nh===r){if(poisonRev)m=INF;else if(split)return;}
+if(poison&&dead&&dest===dead)m=INF;
+if(m>INF)m=INF;
 var cur=next[r][dest];
-if(!cur||m<cur.m||(cur.nh===nb&&m!==cur.m)){next[r][dest]={nh:nb,m:m,src:nb};}});});});
+if(!cur||m<cur.m||(cur.nh===nb&&m!==cur.m))next[r][dest]={nh:nb,m:m,src:nb};
+});});});
 tables=next;round++;}
-function converge(){for(var i=0;i<24;i++){var before=JSON.stringify(tables);doRound();if(JSON.stringify(tables)===before)break;}}
-function applyFailure(d){var INF=cap();
-if(!d){init();converge();return;}
-if(cti){init();converge();delete tables[d];
-Object.keys(tables).forEach(function(r){if(tables[r][d]&&tables[r][d].nh===d){tables[r][d]={nh:d,m:INF,src:'link-down'};}});
-logAdd('dvLog','Count-to-infinity: '+d+' failed while neighbours still advertise stale routes. Click "Update round" to watch metrics climb toward '+INF+'.','loss');}
-else if(poison){init();converge();delete tables[d];
-Object.keys(tables).forEach(function(r){if(tables[r][d]&&tables[r][d].nh===d){tables[r][d]={nh:d,m:INF,src:'poisoned'};}});
-logAdd('dvLog','Route poisoning: '+d+' failed; direct neighbours poisoned route to '+INF+'. Step rounds to propagate.','warn');}
-else{init();converge();}}
+function converge(){for(var i=0;i<20;i++){var before=JSON.stringify(tables);doRound();if(JSON.stringify(tables)===before)break;}}
+function rebuild(){init();converge();}
 function draw(){drawTopo('dvStage',null,dead?[dead]:[]);
 var v=$('dvView').value,t=tables[v]||{};
-var rows=Object.keys(t).map(function(d){var r=t[d];return [d,r.nh,r.m>=cap()?(mode==='rip'?'16 (∞)':'∞'):r.m,r.m>=cap()?'unreachable':'valid',r.src];});
-$('dvTbl').innerHTML=rows.length?tbl(['Destination','Next hop','Metric','State','Source'],rows):'<div class="empty">Selected router is currently disabled.</div>';
-$('dvOut').innerHTML='<b>Mode:</b> '+mode+' · <b>round:</b> '+round+' · <b>viewing:</b> '+v+(dead?' · <b>disabled:</b> '+dead:'')+'<br><span style="color:#a8a29e">'+(mode==='rip'?'RIP: hop count, 16=unreachable. Split horizon/poison limit count-to-infinity.':'Composite: lower cost wins; illustrative bandwidth+delay weighting.')+' Educational model.</span>';
-INS.s={title:'Distance vector',rows:[['Mode',mode],['Round',round],['View',v],['Split',split?'on':'off'],['Poison',poison?'on':'off']],note:'Bellman-Ford teaching model.'};renderIns();}
+var rows=Object.keys(t).map(function(d){var r=t[d];return [d,r.nh,r.m>=cap()?'16 (∞)':r.m,r.m>=cap()?'unreachable':'valid',r.src];});
+$('dvTbl').innerHTML=tbl(['Destination','Next hop','Metric','State','Source'],rows);
+$('dvOut').innerHTML='<b>Mode:</b> '+mode+' · <b>round:</b> '+round+' · <b>viewing:</b> '+esc(v)+(dead?' · <b>disabled:</b> '+esc(dead):'')+'<br><span style="color:#a8a29e">'+(cti?'Failure state is preserved so stale neighbour routes can count upward. ':poison?'Failed destination is explicitly advertised as infinity. ':'')+(mode==='rip'?'RIP: hop count, 16=unreachable. Split horizon/poison limit count-to-infinity.':'Composite: lower cost wins; illustrative bandwidth+delay weighting.')+' Educational model.</span>';
+INS.s={title:'Distance vector',rows:[['Mode',mode],['Round',round],['View',v],['Split',split?'on':'off'],['Poison',poison?'on':'off'],['Poison reverse',poisonRev?'on':'off']],note:'Bellman-Ford teaching model.'};renderIns();}
 $('dvStep').onclick=function(){doRound();logAdd('dvLog','Round '+round+' complete','ok');draw();};
 $('dvConv').onclick=function(){converge();logAdd('dvLog','Converged after '+round+' rounds','ok');draw();};
-$('dvReset').onclick=function(){dead=null;cti=false;$('dvDead').value='none';$('dvCti').checked=false;init();converge();$('dvLog').innerHTML='';draw();};
-$('dvMode').addEventListener('change',function(){mode=this.value;applyFailure(dead);draw();});
+$('dvReset').onclick=function(){dead=null;cti=false;split=true;poison=false;poisonRev=false;$('dvDead').value='none';$('dvCti').checked=false;$('dvSplit').checked=true;$('dvPoison').checked=false;$('dvPRev').checked=false;rebuild();$('dvLog').innerHTML='';draw();};
+$('dvMode').addEventListener('change',function(){mode=this.value;rebuild();draw();});
 $('dvView').addEventListener('change',draw);
-$('dvDead').addEventListener('change',function(){dead=this.value==='none'?null:this.value;applyFailure(dead);draw();});
-$('dvSplit').addEventListener('change',function(){split=this.checked;applyFailure(dead);draw();});
-$('dvPoison').addEventListener('change',function(){poison=this.checked;applyFailure(dead);draw();});
-$('dvPRev').addEventListener('change',function(){poisonRev=this.checked;applyFailure(dead);draw();});
-$('dvCti').addEventListener('change',function(){cti=this.checked;if(cti){split=false;$('dvSplit').checked=false;poison=false;$('dvPoison').checked=false;poisonRev=false;$('dvPRev').checked=false;logAdd('dvLog','CTI scenario: split horizon OFF, poison OFF. Disable a router and step rounds.','warn');}if(dead)applyFailure(dead);draw();});
-init();converge();draw();}
+$('dvDead').addEventListener('change',function(){dead=this.value==='none'?null:this.value;
+if(cti&&dead){delete tables[dead];logAdd('dvLog','Count-to-infinity: '+dead+' failed. Existing routes are retained; step rounds to watch metrics climb.','loss');}
+else{rebuild();if(dead)logAdd('dvLog',dead+' failed; poisoned routes are '+(poison?'advertised as infinity':'not explicitly poisoned')+'.',poison?'warn':'loss');}draw();});
+$('dvSplit').addEventListener('change',function(){split=this.checked;if(!cti||!dead)rebuild();draw();});
+$('dvPoison').addEventListener('change',function(){poison=this.checked;if(cti&&dead){this.checked=false;poison=false;toast('Disable count-to-infinity mode to enable route poisoning.');}else rebuild();draw();});
+$('dvPRev').addEventListener('change',function(){poisonRev=this.checked;if(poisonRev)split=false;$('dvSplit').checked=split;if(!cti||!dead)rebuild();draw();});
+$('dvCti').addEventListener('change',function(){cti=this.checked;if(cti){split=false;poison=false;poisonRev=false;$('dvSplit').checked=false;$('dvPoison').checked=false;$('dvPRev').checked=false;if(dead){rebuild();dead=null;$('dvDead').value='none';}logAdd('dvLog','Count-to-infinity mode: split horizon, poisoning and poison reverse are OFF. First converge, then disable a router.','warn');}else{rebuild();}draw();});
+rebuild();draw();}
 function simSPF(host){
 var src='R1',idx=0,res=null;
-host.innerHTML='<div class="lab"><div class="labtop">'+stepBar('sp',1)+'<button class="btn" id="spRecalc" type="button">Recalculate</button><button class="btn" id="spToggle" type="button">Toggle selected node</button></div><div class="labstage" id="spStage"></div><div class="labctl">'
+host.innerHTML='<div class="lab"><div class="labtop">'+stepBar('sp',1)+'<button class="btn" id="spRecalc" type="button">Recalculate</button></div><div class="labstage" id="spStage"></div><div class="labctl">'
 +ctlS('spSrc','Source router',TOPO.nodes.map(function(n){return [n.id,n.id];}),'R1')
 +ctlS('spLink','Edit link',TOPO.links.map(function(l,i){return [i,l.a+'—'+l.b];}),0)
-+ctlR('spCost','Link cost',1,20,TOPO.links[0].c,'')
-+ctlS('spNode','Node to toggle',TOPO.nodes.map(function(n){return [n.id,n.id];}),'R6')
++ctlR('spCost','Link cost',1,20,1,'')
++ctlS('spNode','Toggle node',TOPO.nodes.map(function(n){return [n.id,n.id];}),'R6')
 +'</div><div class="labout" id="spOut"></div><div id="spTbl"></div><div class="dcap">Dijkstra on the SAME shared topology as the DV lab. Edit costs/nodes here and compare with distance-vector results.</div></div>';
-function recalc(){res=dijkstra(src);idx=0;ctl.upd();}
+function recalc(){if(!TOPO.nodes.some(function(n){return n.id===src&&n.on;})){var first=TOPO.nodes.find(function(n){return n.on;});src=first?first.id:'R1';$('spSrc').value=src;}res=dijkstra(src);idx=0;ctl.upd();}
 function draw(){var st=res.steps[Math.min(idx,res.steps.length-1)];
 drawTopo('spStage',st.tree,null);
 var rows=Object.keys(st.dist).map(function(k){return [k,st.dist[k]===Infinity?'∞':st.dist[k],st.visited[k]?'visited':(st.cur===k?'current':'candidate')];});
-$('spTbl').innerHTML=rows.length?tbl(['Node','Candidate dist','Status'],rows):'';
-$('spOut').innerHTML='<b>Step '+(idx+1)+'/'+res.steps.length+':</b> '+esc(st.m)+'<br><b>Source:</b> '+src+'<br><span style="color:#a8a29e">Amber edges = shortest-path tree. Final next-hop table appears at the last step.</span>';
-if(idx>=res.steps.length-1&&Object.keys(res.dist).length){$('spTbl').innerHTML+=tbl(['Dest','Next hop','Cost','Path'],nextHopTable(src,res.prev,res.dist));}
-INS.s={title:'Dijkstra SPF',rows:[['Source',src],['Step',(idx+1)+'/'+res.steps.length],['Settled',Object.keys(st.visited).length]],note:'SPF on shared topology.'};renderIns();}
+$('spTbl').innerHTML=tbl(['Node','Candidate dist','Status'],rows);
+$('spOut').innerHTML='<b>Step '+idx+':</b> '+esc(st.m)+'<br><b>Source:</b> '+src+'<br><span style="color:#a8a29e">Amber edges = shortest-path tree. Final next-hop table below after full run.</span>';
+if(idx>=res.steps.length-1){$('spTbl').innerHTML+=tbl(['Dest','Next hop','Cost','Path'],nextHopTable(src,res.prev,res.dist));}
+INS.s={title:'Dijkstra SPF',rows:[['Source',src],['Step',idx],['Settled',Object.keys(st.visited).length]],note:'SPF on shared topology.'};renderIns();}
 var ctl=wireSteps('sp',function(){return res.steps.length;},function(){return idx;},function(v){idx=v;},draw);
 $('spRecalc').onclick=recalc;
 $('spSrc').addEventListener('change',function(){src=this.value;recalc();});
 $('spLink').addEventListener('change',function(){var l=TOPO.links[+this.value];$('spCost').value=l.c;$('spCostV').textContent=l.c;});
 $('spCost').addEventListener('input',function(){var l=TOPO.links[+$('spLink').value];l.c=+this.value;$('spCostV').textContent=this.value;recalc();});
-$('spToggle').onclick=function(){var id=$('spNode').value;var n=TOPO.nodes.find(function(x){return x.id===id;});if(n){n.on=!n.on;recalc();}};
+$('spNode').addEventListener('change',function(){var n=TOPO.nodes.find(function(x){return x.id===this.value;}.bind(this));if(n){n.on=!n.on;logAdd('spOut','');recalc();}});
 recalc();}
 function simOspf(host,preset){
-var ver=preset==='v3'?'v3':'v2',st='Down';
+var ver=preset==='v3'?'v3':'v2',st='Down',idx=0;
 var STATES=['Down','Init','2-Way','ExStart','Exchange','Loading','Full'];
 host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">OSPF'+(ver==='v3'?'v3':'v2')+' adjacency</span><button class="btn" id="osReset" type="button">↺ Reset</button></div><div class="labstage" id="osStage"></div><div class="labctl">'
 +ctlS('osEv','Trigger event',[['hello','Hello received'],['twoway','Two-way established'],['dbd','DBD exchange'],['lsr','Link-state request'],['lsu','Link-state update'],['ack','Acknowledgement'],['dead','Dead timer expiry'],['fail','Interface failure']],'hello')
-+'</div><div class="labtop" style="border-top:1px solid var(--lab-line)"><button class="btn primary" id="osFire" type="button">Fire event</button></div><div class="labout" id="osOut"></div><div class="log" id="osLog"></div><div id="osDr"></div><div class="dcap">OSPF neighbor state machine + DR/BDR election exercise. '+(ver==='v3'?'OSPFv3 uses link-local/per-link; states identical.':'OSPFv2 IPv4.')+'</div></div>';
++'</div><div class="labtop" style="border-top:1px solid var(--lab-line)"><button class="btn primary" id="osFire" type="button">Fire event</button></div><div class="labout" id="osOut"></div><div class="log" id="osLog"></div><div id="osDr"></div><div class="dcap">OSPF neighbor state machine + DR/BDR election exercise. '+ (ver==='v3'?'OSPFv3 uses link-local/per-link; states identical.':'OSPFv2 IPv4.')+'</div></div>';
 function transition(ev){var from=st,why='';
 if(ev==='fail'||ev==='dead'){st='Down';why=ev==='dead'?'Dead timer expired → neighbor lost':'Interface failure → adjacency torn down';}
 else if(ev==='hello'){if(st==='Down'){st='Init';why='Hello seen (one-way)';}else{why='Hello refreshes neighbor';}}
@@ -913,6 +907,7 @@ $('osStage').innerHTML=svg(400,100,inner);
 $('osOut').innerHTML='<b>State:</b> '+st+' · <b>version:</b> OSPF'+ver+'<br><span style="color:#a8a29e">'+(st==='Full'?'Adjacency Full — LSDBs synchronised.':'Fire events in order: hello → twoway → dbd → dbd → lsr → lsu → ack.')+'</span>';
 INS.s={title:'OSPF adjacency',rows:[['State',st],['Version',ver]],note:'State machine model.'};renderIns();
 drawDR();}
+/* DR/BDR exercise */
 var drR=[{id:'R1',p:100},{id:'R2',p:200},{id:'R3',p:50},{id:'R4',p:0}];
 function drawDR(){var act=drR.filter(function(r){return r.p>0;}).sort(function(a,b){return b.p-a.p||b.id.localeCompare(a.id);});
 var dr=act[0],bdr=act[1];
@@ -932,14 +927,14 @@ var roles=mode==='ospf'?{R1:'Area 1',R2:'ABR (0/1)',R3:'Area 0',R4:'Area 0'}:{R1
 var pos={R1:[60,50],R2:[180,50],R3:[300,50],R4:[300,140]};
 var links=[['R1','R2'],['R2','R3'],['R3','R4']];
 var src=$('arFlood').value;
-var scope={R1:['R1','R2'],R2:['R1','R2','R3','R4'],R3:['R2','R3','R4'],R4:['R2','R3','R4']};
+var scope=mode==='ospf'?{R1:['R1','R2'],R2:['R1','R2','R3','R4'],R3:['R2','R3','R4'],R4:['R2','R3','R4']}:{R1:['R1','R2'],R2:['R1','R2','R3','R4'],R3:['R2','R3','R4'],R4:['R2','R3','R4']};
 var recv=scope[src]||[src];
 var inner='';links.forEach(function(l){var p=pos[l[0]],q=pos[l[1]];var hot=recv.indexOf(l[0])>=0&&recv.indexOf(l[1])>=0;inner+=sEdge(p[0],p[1],q[0],q[1],hot?'#f59e0b':'#2a2620',false,'');});
 Object.keys(pos).forEach(function(k){inner+=sNode(pos[k][0],pos[k][1],k,roles[k],recv.indexOf(k)>=0);});
 $('arStage').innerHTML=svg(400,180,inner);
 var rows=Object.keys(roles).map(function(k){return [k,roles[k],recv.indexOf(k)>=0?'receives LSA/LSP':'outside flooding scope'];});
 $('arTbl').innerHTML=tbl(['Router','Role','Flooding from '+src],rows);
-$('arOut').innerHTML='<b>'+(mode==='ospf'?'OSPF: LSAs flood within an area; ABRs summarise between areas. Area 0 is the backbone.':'IS-IS: L1 LSPs flood within an area; L2 carries inter-area. L1L2 routers connect levels.')+'</b><br><span style="color:#a8a29e">Flooding scope differs: OSPF per-area LSDB; IS-IS per-level. Educational model.</span>';
+$('arOut').innerHTML='<b>'+ (mode==='ospf'?'OSPF: LSAs flood within an area; ABRs summarise between areas. Area 0 is the backbone.':'IS-IS: L1 LSPs flood within an area; L2 carries inter-area. L1L2 routers connect levels.')+'</b><br><span style="color:#a8a29e">Flooding scope differs: OSPF per-area LSDB; IS-IS per-level. Educational model.</span>';
 INS.s={title:'Architecture',rows:[['Protocol',mode],['Flood from',src],['In scope',recv.length]],note:'Flooding-scope model.'};renderIns();}
 $('arMode').addEventListener('change',function(){mode=this.value;draw();});
 $('arFlood').addEventListener('change',draw);
@@ -951,7 +946,7 @@ host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">EIGRP D
 +ctlS('duFail','Fail link',[['none','none'],['N1','N1'],['N2','N2'],['N3','N3']],'none')
 +'</div><div class="labtop" style="border-top:1px solid var(--lab-line)"><button class="btn primary" id="duRun" type="button">Recompute DUAL</button></div><div class="labout" id="duOut"></div><div id="duTbl"></div><div class="log" id="duLog"></div><div class="dcap">Educational DUAL model: FD/RD, feasibility condition RD&lt;FD, successor/feasible successor, query/reply. Not an interoperable EIGRP implementation.</div></div>';
 function draw(){
-var rd={N1:Math.max(1,costs.N1-2),N2:Math.max(1,costs.N2-2),N3:Math.max(1,costs.N3-2)};
+var rd={N1:Math.max(0,costs.N1-2),N2:Math.max(0,costs.N2-2),N3:Math.max(0,costs.N3-2)};
 var paths=['N1','N2','N3'].filter(function(n){return n!==failed;}).map(function(n){return {n:n,total:costs[n],rd:rd[n]};});
 if(!paths.length){$('duOut').innerHTML='<b>All paths failed.</b> Destination unreachable.';$('duTbl').innerHTML='';return;}
 paths.sort(function(a,b){return a.total-b.total;});
@@ -967,7 +962,7 @@ $('duOut').innerHTML='<b>FD:</b> '+FD+' · <b>Successor:</b> '+succ.n+'<br>'+esc
 INS.s={title:'EIGRP DUAL',rows:[['FD',FD],['Successor',succ.n],['FS',fs.length],['Failed',failed||'none']],note:'DUAL teaching model.'};renderIns();}
 $('duRun').onclick=draw;
 $('duReset').onclick=function(){costs={N1:10,N2:8,N3:12};failed=null;['duN1','duN2','duN3'].forEach(function(id,i){$(id).value=[10,8,12][i];$(id+'V').textContent=[10,8,12][i];});$('duFail').value='none';$('duLog').innerHTML='';draw();};
-[['duN1','N1'],['duN2','N2'],['duN3','N3']].forEach(function(x){bindR(x[0],'',function(){costs[x[1]]=+$(x[0]).value;draw();});});
+[['duN1','N1'],['duN2','N2'],['duN3','N3']].forEach(function(x){bindR(x[0],'',function(){costs[x[1]]=+this.value;draw();}.bind($(x[0])));});
 $('duFail').addEventListener('change',function(){failed=this.value==='none'?null:this.value;draw();});
 draw();}
 function simBfd(host){
@@ -987,62 +982,67 @@ trace.push({m:'BFD notifies client (OSPF/IS-IS/BGP). Client withdraws/recalculat
 trace.push({m:'Traffic moves to alternate path IF one exists. Convergence adds time beyond detection.',ok:true});
 idx=0;}
 function draw(){var c=bfdCalc(v);var ev=trace[Math.min(idx,trace.length-1)];
-$('bfOut').innerHTML='<b>Negotiated:</b> A→B '+c.txAB+' ms · B→A '+c.txBA+' ms<br><b>Detection:</b> at B '+c.detectB+' ms · at A '+c.detectA+' ms (mult '+v.mult+')<br><b>Step '+(idx+1)+'/'+trace.length+':</b> '+esc(ev?ev.m:'generate')+'<br><span style="color:#a8a29e">Compare: OSPF default Dead 40 s vs BFD ~'+c.detectB+' ms. Detection ≠ full convergence.</span>';
+$('bfOut').innerHTML='<b>Negotiated:</b> A→B '+c.txAB+' ms · B→A '+c.txBA+' ms<br><b>Detection:</b> at B '+c.detectB+' ms · at A '+c.detectA+' ms (mult '+v.mult+')<br><b>Step '+idx+':</b> '+esc(ev?ev.m:'generate')+'<br><span style="color:#a8a29e">Compare: OSPF default Dead 40 s vs BFD ~'+c.detectB+' ms. Detection ≠ full convergence.</span>';
 INS.s={title:'BFD',rows:[['A→B tx',c.txAB+' ms'],['Detect B',c.detectB+' ms'],['Mult',v.mult]],note:'Timing model.'};renderIns();}
-var ctl=wireSteps('bf',function(){return trace.length;},function(){return idx;},function(x){idx=x;},function(){if(idx>0&&trace[idx])logAdd('bfLog',trace[idx].m,trace[idx].ok?'ok':'loss');draw();});
-$('bfGen').onclick=function(){$('bfLog').innerHTML='';gen();ctl.upd();};
-[['bfLtx','ltx'],['bfLrx','lrx'],['bfRtx','rtx'],['bfRrx','rrx'],['bfMult','mult']].forEach(function(x){bindR(x[0],'',function(){v[x[1]]=+$(x[0]).value;gen();ctl.upd();});});
-gen();ctl.upd();}
+var ctl=wireSteps('bf',function(){return trace.length;},function(){return idx;},function(x){idx=x;},function(){if(idx>0)logAdd('bfLog',trace[idx].m,trace[idx].ok?'ok':'loss');draw();});
+$('bfGen').onclick=function(){gen();ctl.upd();};
+[['bfLtx','ltx'],['bfLrx','lrx'],['bfRtx','rtx'],['bfRrx','rrx'],['bfMult','mult']].forEach(function(x){bindR(x[0],'',function(){v[x[1]]=+this.value;gen();ctl.upd();}.bind($(x[0])));});
+gen();draw();}
 function simGw(host,preset){
-var mode=preset||'vrrp',preempt=mode!=='hsrp',down=null,track=false,curMaster=null;
+var mode=preset||'vrrp',preempt=mode!=='hsrp',down=null,track=false,activeId='R1';
 var R=[{id:'R1',p:150,up:true},{id:'R2',p:100,up:true},{id:'R3',p:50,up:true}];
 host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">Gateway redundancy</span><button class="btn" id="gwReset" type="button">↺ Reset</button></div><div class="labstage" id="gwStage"></div><div class="labctl">'
 +ctlS('gwMode','Protocol',[['vrrp','VRRP'],['hsrp','HSRP'],['glbp','GLBP'],['carp','CARP']],mode)
 +ctlS('gwDown','Shut router',[['none','none'],['R1','R1'],['R2','R2'],['R3','R3']],'none')
 +ctlR('gwP1','R1 priority/skew',0,255,150,'')+ctlR('gwP2','R2 priority/skew',0,255,100,'')
-+ctlC('gwPre','Preemption',preempt)+ctlC('gwTrack','Track uplink (R1 loses 60)',false)
-+ctlS('gwLb','GLBP load method',[['rr','round-robin'],['hd','host-dependent'],['wt','weighted']],'rr')
-+'</div><div class="labtop" style="border-top:1px solid var(--lab-line)"><button class="btn primary" id="gwFail" type="button">Fail active</button><button class="btn" id="gwRestore" type="button">Restore</button></div><div class="labout" id="gwOut"></div><div id="gwTbl"></div><div class="log" id="gwLog"></div><div class="dcap">Each protocol has distinct election/packets. GLBP shows multiple forwarders + per-host MACs. CARP state sync (pfsync) is separate.</div></div>';
-function eff(){return R.map(function(r){var p=r.p;if(track&&r.id==='R1')p=Math.max(0,p-60);return {id:r.id,p:p,up:r.up&&r.id!==down};});}
++ctlC('gwPre','Preemption',preempt)+ctlC('gwTrack','Track uplink (R1 preference change)',false)
++ctlS('gwLb','GLBP load method',[['rr','round-robin'],['hd','host-dependent'],['wt','weighted (illustrative)']],'rr')
++'</div><div class="labtop" style="border-top:1px solid var(--lab-line)"><button class="btn primary" id="gwFail" type="button">Fail active</button><button class="btn" id="gwRestore" type="button">Restore</button></div><div class="labout" id="gwOut"></div><div id="gwTbl"></div><div class="log" id="gwLog"></div><div class="dcap">Stateful educational election model. HSRP starts with preemption off; VRRP/CARP default to preemptive behavior here. GLBP has an AVG and multiple AVFs. CARP state sync (pfsync) is separate.</div></div>';
+function eff(){return R.map(function(r){var p=r.p;if(track&&r.id==='R1')p=mode==='carp'?Math.min(255,p+60):Math.max(0,p-60);return {id:r.id,p:p,up:r.up&&r.id!==down};});}
+function orderRouters(list){return list.slice().sort(function(a,b){return mode==='carp'?a.p-b.p:b.p-a.p;});}
 function draw(){
-var e=eff(),alive=e.filter(function(r){return r.up;});
-var inner='';var pos={R1:[80,40],R2:[200,40],R3:[320,40]};
-var vip='10.0.0.1';
-var sorted=alive.slice().sort(function(a,b){return mode==='carp'?(a.p-b.p||a.id.localeCompare(b.id)):(b.p-a.p||b.id.localeCompare(a.id));});
-var currentAlive=alive.find(function(r){return r.id===curMaster;});
-var master=(!preempt&&currentAlive)?currentAlive:(sorted[0]||null);
-curMaster=master?master.id:null;
+var e=eff(),alive=e.filter(function(r){return r.up;}),sorted=orderRouters(alive),best=sorted[0]||null;
+var active=alive.find(function(r){return r.id===activeId;});
+if(!active)activeId=best?best.id:null;
+else if(preempt&&best)activeId=best.id;
+var master=alive.find(function(r){return r.id===activeId;})||null;
+var standby=sorted.find(function(r){return !master||r.id!==master.id;})||null;
 var roles={};
-if(mode==='carp'){e.forEach(function(r){roles[r.id]=!r.up?'DOWN':(master&&r.id===master.id?'MASTER':'BACKUP');});}
-else{var standby=sorted.find(function(r){return !master||r.id!==master.id;});
-e.forEach(function(r){roles[r.id]=!r.up?'DOWN':(master&&r.id===master.id?(mode==='hsrp'?'Active':(mode==='glbp'?'AVG':'Master')):(mode==='hsrp'?(standby&&r.id===standby.id?'Standby':'Listen'):(mode==='glbp'?'AVF':'Backup')));});}
-Object.keys(pos).forEach(function(k){inner+=sNode(pos[k][0],pos[k][1],k,roles[k],master&&k===master.id,!e.find(function(r){return r.id===k;}).up);});
+ e.forEach(function(r){
+if(!r.up){roles[r.id]='DOWN';return;}
+if(master&&r.id===master.id){roles[r.id]=mode==='hsrp'?'Active':mode==='glbp'?'AVG / AVF':'MASTER';return;}
+if(mode==='hsrp')roles[r.id]=standby&&r.id===standby.id?'Standby':'Listen';
+else roles[r.id]=mode==='glbp'?'AVF':'BACKUP';
+});
+var inner='',pos={R1:[80,40],R2:[200,40],R3:[320,40]},vip='10.0.0.1';
+Object.keys(pos).forEach(function(k){var item=e.find(function(r){return r.id===k;});inner+=sNode(pos[k][0],pos[k][1],k,roles[k],master&&k===master.id,!item.up);});
 inner+=sNode(200,130,'VIP '+vip,mode==='glbp'?'multiple VMACs':'virtual MAC',true);
 ['H1','H2','H3','H4'].forEach(function(h,i){inner+=sNode(60+i*90,170,h,'',false);});
 $('gwStage').innerHTML=svg(400,200,inner);
-var vmac=mode==='vrrp'?'00:00:5E:00:01:01':mode==='hsrp'?'00:00:0C:07:AC:01':mode==='carp'?'00:00:5E:00:01:01':'0007.b400.0101..04';
+var vmac=mode==='vrrp'?'00:00:5E:00:01:01':mode==='hsrp'?'00:00:0C:07:AC:01':mode==='carp'?'00:00:5E:00:01:01':'0007.b400.0101';
 var rows=e.map(function(r){return [r.id,r.p,roles[r.id]];});
 var hostRows='';
-if(mode==='glbp'){var meth=$('gwLb').value;var avfs=alive.slice(0,4);
-var wtPool=[];if(meth==='wt'&&avfs.length){var totalW=avfs.reduce(function(s,x){return s+Math.max(1,x.p);},0);
-avfs.forEach(function(x){var slots=Math.max(1,Math.round(4*(Math.max(1,x.p)/totalW)));for(var k=0;k<slots;k++)wtPool.push(x);});}
+if(mode==='glbp'){
+var meth=$('gwLb').value,avfs=alive.slice(0,4),weighted=[];
+if(avfs.length){var pattern=[0,1,0,2];pattern.forEach(function(i){if(avfs[i])weighted.push(avfs[i]);});if(!weighted.length)weighted=avfs;}
 hostRows=tbl(['Host','Assigned AVF MAC','Forwarder'],['H1','H2','H3','H4'].map(function(h,i){
-var avf=!avfs.length?null:(meth==='wt'?wtPool[i%wtPool.length]:avfs[i%avfs.length]);
-var avfNum=avf?(R.findIndex(function(x){return x.id===avf.id;})+1):0;
-return [h,avf?'0007.b400.010'+avfNum:'—',avf?avf.id:'—'];}));}
-$('gwTbl').innerHTML=tbl(['Router','Priority/skew','Role'],rows)+hostRows;
-var note=mode==='glbp'?'AVG answers ARP with per-AVF MACs → load shared. AVG/AVF roles distinct from HSRP.':mode==='carp'?'advskew election (lowest wins). pfsync (separate) syncs firewall state.':'One active gateway; backups idle. '+(mode==='hsrp'?'Preempt OFF by default (enable for failback).':'Preempt ON by default.');
-$('gwOut').innerHTML='<b>'+mode.toUpperCase()+'</b> · VIP '+vip+' · VMAC '+vmac+'<br><b>Active/Master:</b> '+(master?master.id:'none')+' · <b>preempt:</b> '+(preempt?'on':'off')+'<br><span style="color:#a8a29e">'+note+'</span>';
-INS.s={title:'Gateway redundancy',rows:[['Mode',mode],['Master',master?master.id:'none'],['Preempt',preempt?'on':'off'],['Down',down||'none']],note:'Election model.'};renderIns();}
-$('gwMode').addEventListener('change',function(){mode=this.value;curMaster=null;draw();});
+var avf=null;if(avfs.length){if(meth==='wt')avf=weighted[i%weighted.length];else if(meth==='hd')avf=avfs[(i*3+1)%avfs.length];else avf=avfs[i%avfs.length];}
+var avfIndex=avf?avfs.indexOf(avf)+1:0;var mac=avf?'0007.b400.01'+String(avfIndex).padStart(2,'0'):'—';return [h,mac,avf?avf.id:'—'];}));
+}
+$('gwTbl').innerHTML=tbl(['Router','Priority / skew','Role'],rows)+hostRows;
+var note=mode==='glbp'?'AVG answers ARP with per-AVF MACs. The weighted mode is a small deterministic demonstration, not Cisco’s exact scheduling algorithm.':mode==='carp'?'Lower advskew wins. Track simulation raises R1 advskew; pfsync (separate) syncs firewall state.':mode==='hsrp'?'Active/Standby/Listen roles. HSRP preemption starts OFF; a restored higher-priority router does not reclaim unless enabled.':'One Master forwards for the VIP; backups take over on failure. Preemption controls whether the preferred router reclaims Master.';
+$('gwOut').innerHTML='<b>'+mode.toUpperCase()+'</b> · VIP '+vip+' · VMAC '+vmac+'<br><b>Active / Master:</b> '+(master?master.id:'none')+' · <b>preempt:</b> '+(preempt?'on':'off')+'<br><span style="color:#a8a29e">'+note+'</span>';
+INS.s={title:'Gateway redundancy',rows:[['Mode',mode],['Master',master?master.id:'none'],['Preempt',preempt?'on':'off'],['Down',down||'none']],note:'Stateful election model.'};renderIns();}
+$('gwMode').addEventListener('change',function(){mode=this.value;preempt=mode!=='hsrp';activeId='R1';$('gwPre').checked=preempt;draw();});
 $('gwDown').addEventListener('change',function(){down=this.value==='none'?null:this.value;if(down)logAdd('gwLog',down+' shut down → failover','loss');draw();});
-[['gwP1',0],['gwP2',1]].forEach(function(x){bindR(x[0],'',function(){R[x[1]].p=+$(x[0]).value;draw();});});
+[['gwP1',0],['gwP2',1]].forEach(function(x){bindR(x[0],'',function(){R[x[1]].p=+this.value;draw();}.bind($(x[0])));});
 $('gwPre').addEventListener('change',function(){preempt=this.checked;draw();});
-$('gwTrack').addEventListener('change',function(){track=this.checked;if(track)logAdd('gwLog','R1 uplink tracked → priority −60','warn');draw();});
+$('gwTrack').addEventListener('change',function(){track=this.checked;if(track)logAdd('gwLog','R1 preference adjusted by tracked uplink state.','warn');draw();});
 $('gwLb').addEventListener('change',draw);
-$('gwFail').onclick=function(){if(curMaster){down=curMaster;$('gwDown').value=down;logAdd('gwLog','Active '+down+' failed','loss');draw();}};
-$('gwRestore').onclick=function(){down=null;$('gwDown').value='none';logAdd('gwLog','Restored. '+(preempt?'Preempt ON → higher priority reclaims.':'Preempt OFF → current active ('+(curMaster||'none')+') stays.'),'ok');draw();};
-$('gwReset').onclick=function(){down=null;track=false;preempt=mode!=='hsrp';curMaster=null;R[0].p=150;R[1].p=100;$('gwDown').value='none';$('gwTrack').checked=false;$('gwPre').checked=preempt;$('gwP1').value=150;$('gwP1V').textContent=150;$('gwP2').value=100;$('gwP2V').textContent=100;$('gwLog').innerHTML='';draw();};
+$('gwFail').onclick=function(){var current=aliveCurrent();if(current){down=current.id;$('gwDown').value=down;logAdd('gwLog','Active '+down+' failed','loss');draw();}};
+function aliveCurrent(){var e=eff().filter(function(r){return r.up;});var current=e.find(function(r){return r.id===activeId;});if(current)return current;return orderRouters(e)[0]||null;}
+$('gwRestore').onclick=function(){down=null;$('gwDown').value='none';logAdd('gwLog','Router restored. '+(preempt?'Preemption may return control to the preferred router.':'No preemption: the current active router remains.'),'ok');draw();};
+$('gwReset').onclick=function(){down=null;track=false;preempt=mode!=='hsrp';activeId='R1';R[0].p=150;R[1].p=100;R[2].p=50;$('gwDown').value='none';$('gwTrack').checked=false;$('gwPre').checked=preempt;$('gwP1').value=150;$('gwP1V').textContent=150;$('gwP2').value=100;$('gwP2V').textContent=100;$('gwLog').innerHTML='';draw();};
 draw();}
 function simInt(host){
 var igp='ospf',bfd=true,fhrp='vrrp',idx=0,trace=[];
@@ -1052,49 +1052,49 @@ host.innerHTML='<div class="lab"><div class="labtop">'+stepBar('it',1)+'<button 
 +ctlS('itFail','Failure',[['corelink','Core link'],['router','Core router C1'],['adj','Routing adjacency'],['gw','Gateway (D1)'],['bfd','BFD session']],'corelink')
 +ctlC('itBfd','BFD enabled',true)
 +'</div><div class="labstage" id="itStage"></div><div class="labout" id="itOut"></div><div class="log" id="itLog"></div><div class="dcap">Integrated model: detection (BFD/hello), route convergence (SPF), gateway failover (FHRP) are SEPARATE events. Approximate interruption is illustrative.</div></div>';
-function gen(){trace=[];igp=$('itIgp').value;fhrp=$('itFhrp').value;bfd=$('itBfd').checked;var f=$('itFail').value;
-var det=bfd?0.15:(igp==='ospf'?40:30);
+function gen(){trace=[];var f=$('itFail').value;
+var det=bfd?0.15:($('itIgp').value==='ospf'?40:30);
 trace.push({m:'Normal: hosts → D1 (gateway) → C1 → core. IGP '+igp+', FHRP '+fhrp+(bfd?', BFD on.':'.'),ok:true});
 trace.push({m:'Failure injected: '+f+'.',ok:false});
 if(f==='gw'){trace.push({m:'Gateway D1 fails. FHRP '+fhrp+' detects via hello/hold (~'+(fhrp==='vrrp'?3:10)+' s).',ok:false});
 trace.push({m:'D2 becomes active gateway; GARP/VMAC update. Hosts resume via D2.',ok:true});
-trace.push({m:'Approx interruption ≈ '+(fhrp==='vrrp'?3:10)+' s (FHRP), independent of IGP.',ok:true});}
-else{trace.push({m:'Detection: '+(bfd?'BFD session Down in ~'+det+' s.':'IGP hello/dead timer ~'+det+' s.'),ok:false});
+trace.push({m:'Approx interruption ≈ '+ (fhrp==='vrrp'?3:10)+' s (FHRP), independent of IGP.',ok:true});}
+else{trace.push({m:'Detection: '+(bfd?'BFD session Down in ~'+det+' s.':'IGP hello/dead timer ~'+det+' s.') ,ok:false});
 trace.push({m:'IGP '+igp+' notified → LSA/LSP flood → SPF rerun → RIB/FIB update.',ok:true});
 trace.push({m:'Traffic moves to alternate path via C2 (ECMP/redundant uplink).',ok:true});
 trace.push({m:'Approx interruption ≈ '+nf(det+0.2,2)+' s (detection + convergence). Gateway role unchanged.',ok:true});}
 trace.push({m:'Recovery: restore component; IGP re-adjacencies; FHRP failback if preempt.',ok:true});
 idx=0;}
-function draw(){var inner='';var f=$('itFail').value;
-inner+=sNode(60,40,'C1','core',false,f==='router');
+function draw(){var inner='';
+inner+=sNode(60,40,'C1','core',false,$('itFail').value==='router');
 inner+=sNode(200,40,'C2','core',false);
-inner+=sNode(60,120,'D1','dist/gw',true,f==='gw');
+inner+=sNode(60,120,'D1','dist/gw',true,$('itFail').value==='gw');
 inner+=sNode(200,120,'D2','dist/gw',false);
 inner+=sEdge(60,57,60,103,'#2a2620',false,'');inner+=sEdge(200,57,200,103,'#2a2620',false,'');
-inner+=sEdge(100,40,160,40,'#2a2620',f==='corelink','core');
+inner+=sEdge(100,40,160,40,'#2a2620',$('itFail').value==='corelink','core');
 inner+=sNode(130,170,'Hosts','access',false);
 $('itStage').innerHTML=svg(280,200,inner);
 var ev=trace[Math.min(idx,trace.length-1)];
-$('itOut').innerHTML='<b>Timeline step '+(idx+1)+'/'+trace.length+':</b> '+esc(ev?ev.m:'run scenario')+'<br><span style="color:#a8a29e">Detection ≠ convergence ≠ gateway failover. Each has its own timer and mechanism.</span>';
-INS.s={title:'Integrated HA',rows:[['IGP',igp],['FHRP',fhrp],['BFD',bfd?'on':'off'],['Failure',f]],note:'Integrated timeline model.'};renderIns();}
-var ctl=wireSteps('it',function(){return trace.length;},function(){return idx;},function(x){idx=x;},function(){if(idx>0&&trace[idx])logAdd('itLog',trace[idx].m,trace[idx].ok?'ok':'loss');draw();});
-$('itGen').onclick=function(){$('itLog').innerHTML='';gen();ctl.upd();};
-$('itIgp').addEventListener('change',function(){gen();ctl.upd();});
-$('itFhrp').addEventListener('change',function(){gen();ctl.upd();});
+$('itOut').innerHTML='<b>Timeline step '+idx+':</b> '+esc(ev?ev.m:'run scenario')+'<br><span style="color:#a8a29e">Detection ≠ convergence ≠ gateway failover. Each has its own timer and mechanism.</span>';
+INS.s={title:'Integrated HA',rows:[['IGP',igp],['FHRP',fhrp],['BFD',bfd?'on':'off'],['Failure',$('itFail').value]],note:'Integrated timeline model.'};renderIns();}
+var ctl=wireSteps('it',function(){return trace.length;},function(){return idx;},function(x){idx=x;},function(){if(idx>0)logAdd('itLog',trace[idx].m,trace[idx].ok?'ok':'loss');draw();});
+$('itGen').onclick=function(){igp=$('itIgp').value;fhrp=$('itFhrp').value;bfd=$('itBfd').checked;gen();ctl.upd();};
+$('itIgp').addEventListener('change',function(){igp=this.value;gen();ctl.upd();});
+$('itFhrp').addEventListener('change',function(){fhrp=this.value;gen();ctl.upd();});
 $('itFail').addEventListener('change',function(){gen();ctl.upd();});
-$('itBfd').addEventListener('change',function(){gen();ctl.upd();});
-gen();ctl.upd();}
+$('itBfd').addEventListener('change',function(){bfd=this.checked;gen();ctl.upd();});
+gen();draw();}
 /* ============ 7 · calculators ============ */
 function calcRip(host){var hops=5;
 host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">RIP metric calculator</span></div><div class="labctl">'+ctlR('rpH','Hop count',1,20,5,'')+'</div><div class="labout" id="rpOut"></div></div>';
 function d(){var usable=hops<=15;$('rpOut').innerHTML='<b>Hops:</b> '+hops+' · <b>metric:</b> '+(hops>=16?'16 (unreachable)':hops)+'<br><b>Usable:</b> '+(usable?'<span style="color:#10b981">yes</span>':'<span style="color:#f87171">NO — beyond 15-hop diameter</span>')+'<br><span style="color:#a8a29e">Hop count ignores bandwidth: a 2-hop 10 Mbps path beats a 3-hop 1 Gbps path. That is why hop-count can be suboptimal.</span>';INS.s={title:'RIP metric',rows:[['Hops',hops],['Usable',usable?'yes':'no']],note:'15-hop limit.'};renderIns();}
-bindR('rpH','',function(){hops=+$('rpH').value;d();});d();}
+bindR('rpH','',function(){hops=+this.value;d();}.bind($('rpH')));d();}
 function calcOspf(host){var ref=100,bw=100;
 host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">OSPF cost calculator</span></div><div class="labctl">'+ctlR('ocRef','Reference bw (Mbps)',100,100000,100,'',100)+ctlR('ocBw','Interface bw (Mbps)',1,100000,100,'',1)+'</div><div class="labout" id="ocOut"></div></div>';
 function d(){var cost=Math.max(1,Math.round(ref/bw));$('ocOut').innerHTML='<b>Cost = max(1, ref/bw) = max(1, '+ref+'/'+bw+') = '+cost+'</b><br><span style="color:#a8a29e">Default ref 100 Mbps makes all ≥100 Mbps links cost 1. Raise reference consistently network-wide (e.g. 100000 for 100 Gbps) or fast links look identical. Platform minimums/rounding vary.</span>';INS.s={title:'OSPF cost',rows:[['Ref',ref+' Mbps'],['BW',bw+' Mbps'],['Cost',cost]],note:'Simplified cost.'};renderIns();}
-bindR('ocRef','',function(){ref=+$('ocRef').value;d();});bindR('ocBw','',function(){bw=+$('ocBw').value;d();});d();}
+bindR('ocRef','',function(){ref=+this.value;d();}.bind($('ocRef')));bindR('ocBw','',function(){bw=+this.value;d();}.bind($('ocBw')));d();}
 function calcPath(host){
-host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">Dijkstra path calculator</span></div><div class="labctl"><div class="ctl" style="grid-column:1/-1"><div class="ctlrow"><label for="cpG">Graph (one edge per line: A B cost)</label></div><textarea id="cpG" rows="6">A B 4
+host.innerHTML=`<div class="lab"><div class="labtop"><span class="clock">Dijkstra path calculator</span></div><div class="labctl"><div class="ctl" style="grid-column:1/-1"><div class="ctlrow"><label for="cpG">Graph (one edge per line: A B cost)</label></div><textarea id="cpG" rows="6">A B 4
 A C 2
 B C 1
 B D 5
@@ -1102,31 +1102,29 @@ C D 8
 C E 10
 D E 2
 D F 6
-E F 3</textarea></div>'+ctlS('cpSrc','Source',[['A','A']],'A')+'</div><div class="labtop" style="border-top:1px solid var(--lab-line)"><button class="btn primary" id="cpRun" type="button">Calculate</button></div><div class="labout" id="cpOut"></div><div id="cpTbl"></div></div>';
-function run(){var nodes={},edges=[];
-$('cpG').value.split('\n').forEach(function(line){var p=line.trim().split(/\s+/);if(p.length>=3){var a=p[0],b=p[1],c=+p[2];if(!isFinite(c)||c<0)return;nodes[a]=1;nodes[b]=1;edges.push([a,b,c]);}});
-var keys=Object.keys(nodes);
-if(!keys.length){$('cpOut').innerHTML='<b>No valid edges.</b> Enter lines like <code>A B 4</code> with non-negative costs.';$('cpTbl').innerHTML='';return;}
-var src=$('cpSrc').value;if(!nodes[src]){src=keys[0];}
-var a={};keys.forEach(function(k){a[k]=[];});edges.forEach(function(e){a[e[0]].push({to:e[1],c:e[2]});a[e[1]].push({to:e[0],c:e[2]});});
-var dist={},prev={},vis={};keys.forEach(function(k){dist[k]=Infinity;});dist[src]=0;
-while(true){var u=null,best=Infinity;keys.forEach(function(k){if(!vis[k]&&dist[k]<best){best=dist[k];u=k;}});if(u===null)break;vis[u]=1;
+E F 3</textarea></div>${ctlS('cpSrc','Source',[['A','A']],'A')}</div><div class="labtop" style="border-top:1px solid var(--lab-line)"><button class="btn primary" id="cpRun" type="button">Calculate</button></div><div class="labout" id="cpOut"></div><div id="cpTbl"></div></div>`;
+function run(){var nodes=Object.create(null),edges=[];
+var invalid=0;$('cpG').value.split('\n').forEach(function(line){var p=line.trim().split(/\s+/);if(!line.trim())return;if(p.length!==3||!/^[A-Za-z0-9_.:-]{1,24}$/.test(p[0])||!/^[A-Za-z0-9_.:-]{1,24}$/.test(p[1])){invalid++;return;}var a=p[0],b=p[1],c=Number(p[2]);if(!Number.isFinite(c)||c<0||c>1000000){invalid++;return;}nodes[a]=1;nodes[b]=1;edges.push([a,b,c]);});
+var src=$('cpSrc').value;if(!Object.prototype.hasOwnProperty.call(nodes,src)){src=Object.keys(nodes)[0]||'A';}
+var a=Object.create(null);Object.keys(nodes).forEach(function(k){a[k]=[];});edges.forEach(function(e){a[e[0]].push({to:e[1],c:e[2]});a[e[1]].push({to:e[0],c:e[2]});});
+var dist=Object.create(null),prev=Object.create(null),vis=Object.create(null);Object.keys(a).forEach(function(k){dist[k]=Infinity;});dist[src]=0;
+while(true){var u=null,best=Infinity;Object.keys(a).forEach(function(k){if(!vis[k]&&dist[k]<best){best=dist[k];u=k;}});if(u===null)break;vis[u]=1;
 a[u].forEach(function(e){if(dist[u]+e.c<dist[e.to]){dist[e.to]=dist[u]+e.c;prev[e.to]=u;}});}
-var rows=keys.map(function(d){if(d===src)return [esc(d),'self',0];if(dist[d]===Infinity)return [esc(d),'—','∞'];var path=[d],p=prev[d];while(p){path.unshift(p);p=prev[p];}return [esc(d),esc(path.join('→')),dist[d]];});
+var rows=Object.keys(dist).map(function(d){if(d===src)return [d,'self',0];if(dist[d]===Infinity)return [d,'—','∞'];var path=[d],p=prev[d];while(p){path.unshift(p);p=prev[p];}return [d,path.join('→'),dist[d]];});
 $('cpTbl').innerHTML=tbl(['Dest','Path','Cost'],rows);
-$('cpOut').innerHTML='<b>Source:</b> '+esc(src)+' · '+keys.length+' nodes. Undirected non-negative weighted graph.';
-$('cpSrc').innerHTML=keys.map(function(k){return '<option value="'+esc(k)+'"'+(k===src?' selected':'')+'>'+esc(k)+'</option>';}).join('');}
+$('cpOut').innerHTML='<b>Source:</b> '+esc(src)+' · '+Object.keys(nodes).length+' nodes. Undirected weighted graph.'+(invalid?' <span class=\"tag warn\">'+invalid+' invalid line(s) skipped</span>':'');
+var opts=Object.keys(nodes).map(function(k){return [k,k];});$('cpSrc').innerHTML=opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===src?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('');}
 $('cpRun').onclick=run;$('cpSrc').addEventListener('change',run);run();}
 function calcBfd(host){var v={ltx:50,rrx:100,rtx:50,lrx:100,mult:3};
 host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">BFD detection-time calculator</span></div><div class="labctl">'
 +ctlR('cbLtx','Local desired TX (ms)',10,1000,50,'')+ctlR('cbLrx','Local required RX (ms)',10,1000,100,'')+ctlR('cbRtx','Remote desired TX (ms)',10,1000,50,'')+ctlR('cbRrx','Remote required RX (ms)',10,1000,100,'')+ctlR('cbMult','Multiplier',1,10,3,'')+'</div><div class="labout" id="cbOut"></div></div>';
 function d(){var c=bfdCalc(v);$('cbOut').innerHTML='<b>Negotiated A→B tx:</b> max(local desired '+v.ltx+', remote required rx '+v.rrx+') = '+c.txAB+' ms<br><b>Negotiated B→A tx:</b> max(remote desired '+v.rtx+', local required rx '+v.lrx+') = '+c.txBA+' ms<br><b>Detection at B:</b> '+v.mult+' × '+c.txAB+' = '+c.detectB+' ms<br><b>Detection at A:</b> '+v.mult+' × '+c.txBA+' = '+c.detectA+' ms<br><span style="color:#a8a29e">Direction-specific. Compare with routing dead timers (e.g. OSPF 40 s). No single interval is universally appropriate.</span>';INS.s={title:'BFD calc',rows:[['Detect B',c.detectB+' ms'],['Detect A',c.detectA+' ms']],note:'Negotiated timing.'};renderIns();}
-[['cbLtx','ltx'],['cbLrx','lrx'],['cbRtx','rtx'],['cbRrx','rrx'],['cbMult','mult']].forEach(function(x){bindR(x[0],'',function(){v[x[1]]=+$(x[0]).value;d();});});d();}
+[['cbLtx','ltx'],['cbLrx','lrx'],['cbRtx','rtx'],['cbRrx','rrx'],['cbMult','mult']].forEach(function(x){bindR(x[0],'',function(){v[x[1]]=+this.value;d();}.bind($(x[0])));});d();}
 function calcFailover(host){var adv=1,mult=3,detect=0,preempt=true;
 host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">Gateway failover estimator</span></div><div class="labctl">'
 +ctlR('foAdv','Advertisement/hello (s)',1,10,1,'')+ctlR('foMult','Hold/dead multiplier',2,5,3,'')+ctlR('foDet','Extra detection delay (s)',0,5,0,'',1)+ctlC('foPre','Preemption (failback)',true)+'</div><div class="labout" id="foOut"></div></div>';
 function d(){var hold=adv*mult,total=hold+detect;$('foOut').innerHTML='<b>Hold/dead ≈ '+hold+' s</b> ('+adv+' s × '+mult+')<br><b>Estimated failover ≈ '+nf(total,1)+' s</b> (hold + '+detect+' s detection)<br><b>Failback:</b> '+(preempt?'preempt → higher priority reclaims on restore':'no preempt → current active stays')+'<br><span style="color:#a8a29e">Model, not a vendor guarantee. Tracking, platform timers and GARP/ND update add time. VRRP ~3×adv; HSRP hold default 10 s.</span>';INS.s={title:'Failover',rows:[['Hold',hold+' s'],['Est. failover',nf(total,1)+' s'],['Preempt',preempt?'on':'off']],note:'Estimation model.'};renderIns();}
-bindR('foAdv','',function(){adv=+$('foAdv').value;d();});bindR('foMult','',function(){mult=+$('foMult').value;d();});bindR('foDet','',function(){detect=+$('foDet').value;d();});$('foPre').addEventListener('change',function(){preempt=this.checked;d();});d();}
+bindR('foAdv','',function(){adv=+this.value;d();}.bind($('foAdv')));bindR('foMult','',function(){mult=+this.value;d();}.bind($('foMult')));bindR('foDet','',function(){detect=+this.value;d();}.bind($('foDet')));$('foPre').addEventListener('change',function(){preempt=this.checked;d();});d();}
 function calcAvail(host){var g=99.9,l=99.9;
 host.innerHTML='<div class="lab"><div class="labtop"><span class="clock">Availability estimator</span></div><div class="labctl">'+ctlR('avG','Gateway availability %',90,100,99.9,'',0.1)+ctlR('avL','Link availability %',90,100,99.9,'',0.1)+'</div><div class="labout" id="avOut"></div></div>';
 function d(){var pg=g/100,pl=l/100;
@@ -1136,7 +1134,7 @@ var redunPath=pg*(1-(1-pl)*(1-pl));
 var both=(1-(1-pg)*(1-pg))*(1-(1-pl)*(1-pl));
 function pct(x){return nf(x*100,4)+'%';}
 $('avOut').innerHTML='<b>Single gateway + single link:</b> '+pct(single)+'<br><b>Redundant gateways (2) + single link:</b> '+pct(redunGw)+'<br><b>Single gateway + redundant links (2):</b> '+pct(redunPath)+'<br><b>Redundant gateways + redundant links:</b> '+pct(both)+'<br><span style="color:#a8a29e">Assumes INDEPENDENT failures and perfect failover. Real failures are often correlated (shared power, same software bug, same fiber). Do not assume independence blindly.</span>';INS.s={title:'Availability',rows:[['Single',pct(single)],['Both redundant',pct(both)]],note:'Independence assumed.'};renderIns();}
-bindR('avG','',function(){g=+$('avG').value;d();});bindR('avL','',function(){l=+$('avL').value;d();});d();}
+bindR('avG','',function(){g=+this.value;d();}.bind($('avG')));bindR('avL','',function(){l=+this.value;d();}.bind($('avL')));d();}
 function renderToolbox(host,only){
 var tools=[['rip','RIP metric',calcRip],['ospf','OSPF cost',calcOspf],['path','Dijkstra path',calcPath],['bfd','BFD detection',calcBfd],['failover','Gateway failover',calcFailover],['avail','Availability',calcAvail]];
 host.innerHTML='';
@@ -1156,57 +1154,49 @@ const MATRIX=[
 ['glbp','Gateway + LB','IPv4','Gateway','AVG/AVF weight','Hello/Hold','~10 s','4 AVFs','Medium','Proprietary'],
 ['carp','Gateway redundancy','IPv4+IPv6','Gateway','advskew','Adv timeout','~3×advbase','Per-VHID','Low','Niche']
 ];
-let mxQ='',mxFam='',mxStatus='',mxNew=false,mxSort=0;
+let mxQ='',mxFam='',mxStatus='',mxNew=false,mxSort=-1,mxSortDir=1;
 function renderMatrix(){
-var head=['Protocol','Family','IP','Role','Metric/selection','Failure detection','Convergence','Scale','Complexity','Status'];
 var h='<div class="head"><div class="eyebrow">CROSS-PROTOCOL ENGINEERING</div><h1>Comparison matrix</h1><p>All 12 entries. Filter, search, sort. Convergence depends on implementation/configuration — no fabricated benchmarks.</p></div>';
-h+='<div class="filters"><div><label for="mxQ">Search</label><input id="mxQ" type="search" value="'+esc(mxQ)+'" placeholder="protocol, family, metric"></div><div><label for="mxFam">Family</label><select id="mxFam"><option value="">All</option>'+['Distance vector','Link state','Advanced DV','Failure detection','Gateway redundancy','Gateway + LB'].map(function(f){return '<option'+(mxFam===f?' selected':'')+'>'+f+'</option>';}).join('')+'</select></div><div><label for="mxStatus">Status</label><select id="mxStatus"><option value="">All</option>'+['Current','Legacy','Proprietary','Niche'].map(function(s){return '<option'+(mxStatus===s?' selected':'')+'>'+s+'</option>';}).join('')+'</select></div></div>';
+h+='<div class="filters"><div><label for="mxQ">Search</label><input id="mxQ" type="search" value="'+esc(mxQ)+'"></div><div><label for="mxFam">Family</label><select id="mxFam"><option value="">All</option>'+['Distance vector','Link state','Advanced DV','Failure detection','Gateway redundancy','Gateway + LB'].map(function(f){return '<option'+(mxFam===f?' selected':'')+'>'+f+'</option>';}).join('')+'</select></div><div><label for="mxStatus">Status</label><select id="mxStatus"><option value="">All</option>'+['Current','Legacy','Proprietary','Niche'].map(function(s){return '<option'+(mxStatus===s?' selected':'')+'>'+s+'</option>';}).join('')+'</select></div></div>';
 h+='<div class="chips" style="margin-bottom:10px"><button class="chip'+(mxNew?' on':'')+'" id="mxNew" type="button">NEW only</button></div>';
-h+='<section class="panel"><div class="body" id="mxBody"></div></section>';
-mainEl.innerHTML=h;
-function updateMatrix(){
 var rows=MATRIX.filter(function(r){var c=PROTOCOL_DATA[r[0]];
 if(mxQ&&(c.name+' '+r.join(' ')).toLowerCase().indexOf(mxQ.toLowerCase())<0)return false;
 if(mxFam&&r[1]!==mxFam)return false;
 if(mxStatus&&c.status!==mxStatus)return false;
 if(mxNew&&!c.nw)return false;return true;});
-rows.sort(function(a,b){
-var va=mxSort===0?PROTOCOL_DATA[a[0]].name:String(a[mxSort]);
-var vb=mxSort===0?PROTOCOL_DATA[b[0]].name:String(b[mxSort]);
-return va.localeCompare(vb);});
-$('mxBody').innerHTML=rows.length?'<div class="tablewrap"><table><thead><tr>'+head.map(function(hh,i){return '<th><button class="rowbtn" data-sort="'+i+'" type="button">'+esc(hh)+(mxSort===i?' ▲':'')+'</button></th>';}).join('')+'<th>NEW</th></tr></thead><tbody>'+rows.map(function(r){var c=PROTOCOL_DATA[r[0]];
-return '<tr><td><a class="rowbtn" href="#lesson/'+r[0]+'">'+esc(c.name)+'</a></td>'+r.slice(1).map(function(x){return '<td>'+esc(x)+'</td>';}).join('')+'<td>'+(c.nw?'<span class="tag hot">NEW</span>':'—')+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">No matching protocols.</div>';
-$('mxBody').querySelectorAll('[data-sort]').forEach(function(b){b.onclick=function(){mxSort=+b.dataset.sort;updateMatrix();};});}
-updateMatrix();
-$('mxQ').addEventListener('input',function(){mxQ=this.value;updateMatrix();});
-$('mxFam').addEventListener('change',function(){mxFam=this.value;updateMatrix();});
-$('mxStatus').addEventListener('change',function(){mxStatus=this.value;updateMatrix();});
-$('mxNew').onclick=function(){mxNew=!mxNew;this.classList.toggle('on',mxNew);updateMatrix();};}
+if(mxSort>=0)rows.sort(function(a,b){return mxSortDir*String(a[mxSort]).localeCompare(String(b[mxSort]));});
+var head=['Protocol','Family','IP','Role','Metric/selection','Failure detection','Convergence','Scale','Complexity','Status'];
+h+='<section class="panel"><div class="body"><div class="tablewrap"><table><thead><tr>'+head.map(function(hh,i){return '<th><button class="rowbtn" data-sort="'+i+'" type="button">'+esc(hh)+'</button></th>';}).join('')+'<th>NEW</th></tr></thead><tbody>'+rows.map(function(r){var c=PROTOCOL_DATA[r[0]];
+return '<tr><td><a class="rowbtn" href="#lesson/'+r[0]+'">'+esc(c.name)+'</a></td>'+r.slice(1).map(function(x){return '<td>'+esc(x)+'</td>';}).join('')+'<td>'+(c.nw?'<span class="tag hot">NEW</span>':'—')+'</td></tr>';}).join('')+'</tbody></table></div></div></section>';
+mainEl.innerHTML=h;
+$('mxQ').addEventListener('input',function(){mxQ=this.value;renderMatrix();$('mxQ').focus();});
+$('mxFam').addEventListener('change',function(){mxFam=this.value;renderMatrix();});
+$('mxStatus').addEventListener('change',function(){mxStatus=this.value;renderMatrix();});
+$('mxNew').onclick=function(){mxNew=!mxNew;renderMatrix();};
+mainEl.querySelectorAll('[data-sort]').forEach(function(b){b.onclick=function(){var col=+b.dataset.sort;if(mxSort===col)mxSortDir*=-1;else{mxSort=col;mxSortDir=1;}renderMatrix();};});}
 let catQ='',catStatus='';
 function renderCatalogue(){
-var h='<div class="head"><div class="eyebrow">GROUP '+esc(GROUP_NAME)+'</div><h1>Protocol explorer</h1><p>'+esc(GROUP_DESC)+'. Best for: '+esc(GROUP_BEST)+'. 12 protocols, 1 NEW (IGRP). Metadata preserved exactly.</p></div>';
-h+='<div class="filters"><div><label for="catQ">Search</label><input id="catQ" type="search" value="'+esc(catQ)+'" placeholder="name, function, best use"></div><div><label for="catS">Status</label><select id="catS"><option value="">All</option>'+['Current','Legacy','Proprietary','Niche'].map(function(s){return '<option'+(catStatus===s?' selected':'')+'>'+s+'</option>';}).join('')+'</select></div></div>';
-h+='<section class="panel"><div class="body" id="catBody"></div></section>';
-h+='<div class="notice info">IGRP is the only NEW entry (newly added to this workbook, not newly invented). Status labels are workbook classifications, preserved exactly.</div>';
-mainEl.innerHTML=h;
-function updateCat(){
+var h='<div class="head"><div class="eyebrow">GROUP '+esc(GROUP_NAME)+'</div><h1>Protocol explorer</h1><p>'+esc(GROUP_DESC)+' Best for: '+esc(GROUP_BEST)+'. 12 protocols, 1 NEW (IGRP). Metadata preserved exactly.</p></div>';
+h+='<div class="filters"><div><label for="catQ">Search</label><input id="catQ" type="search" value="'+esc(catQ)+'"></div><div><label for="catS">Status</label><select id="catS"><option value="">All</option>'+['Current','Legacy','Proprietary','Niche'].map(function(s){return '<option'+(catStatus===s?' selected':'')+'>'+s+'</option>';}).join('')+'</select></div></div>';
 var ids=ORDER.filter(function(id){var c=PROTOCOL_DATA[id];
 if(catStatus&&c.status!==catStatus)return false;
 if(catQ&&(c.name+' '+c.fn+' '+c.best).toLowerCase().indexOf(catQ.toLowerCase())<0)return false;return true;});
-$('catBody').innerHTML=ids.length?'<div class="tablewrap"><table><thead><tr><th>#</th><th>Protocol</th><th>Category</th><th>Layer</th><th>Function</th><th>Best use</th><th>Status</th><th>NEW</th></tr></thead><tbody>'+ids.map(function(id){var c=PROTOCOL_DATA[id];
-return '<tr><td>'+(ORDER.indexOf(id)+1)+'</td><td><a class="rowbtn" href="#lesson/'+id+'">'+esc(c.name)+'</a></td><td>'+esc(c.cat)+'</td><td>'+esc(c.layer)+'</td><td>'+esc(c.fn)+'</td><td>'+esc(c.best)+'</td><td><span class="tag '+(STATUS_CLS[c.status]||'')+'">'+esc(c.status)+'</span></td><td>'+(c.nw?'<span class="tag hot">NEW</span>':'—')+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">No protocols match the filters.</div>';}
-updateCat();
-$('catQ').addEventListener('input',function(){catQ=this.value;updateCat();});
-$('catS').addEventListener('change',function(){catStatus=this.value;updateCat();});}
+h+='<section class="panel"><div class="body"><div class="tablewrap"><table><thead><tr><th>#</th><th>Protocol</th><th>Category</th><th>Layer</th><th>Function</th><th>Best use</th><th>Status</th><th>NEW</th></tr></thead><tbody>'+ids.map(function(id){var c=PROTOCOL_DATA[id];
+return '<tr><td>'+(ORDER.indexOf(id)+1)+'</td><td><a class="rowbtn" href="#lesson/'+id+'">'+esc(c.name)+'</a></td><td>'+esc(c.cat)+'</td><td>'+esc(c.layer)+'</td><td>'+esc(c.fn)+'</td><td>'+esc(c.best)+'</td><td><span class="tag '+(STATUS_CLS[c.status]||'')+'">'+esc(c.status)+'</span></td><td>'+(c.nw?'<span class="tag hot">NEW</span>':'—')+'</td></tr>';}).join('')+'</tbody></table></div></div></section>';
+h+='<div class="notice info">IGRP is the only NEW entry (newly added to this workbook, not newly invented). Status labels are workbook classifications, preserved exactly.</div>';
+mainEl.innerHTML=h;
+$('catQ').addEventListener('input',function(){catQ=this.value;renderCatalogue();$('catQ').focus();});
+$('catS').addEventListener('change',function(){catStatus=this.value;renderCatalogue();});}
 function renderRib(){
+resetTopology();
 var h='<div class="head"><div class="eyebrow">ROUTING TABLE EXPLORER</div><h1>RIB / FIB explorer</h1><p>See how a protocol computes a table on the shared topology, and how RIB differs from FIB.</p></div>';
 h+='<section class="panel"><div class="body"><div class="grid g2"><div class="mini"><h3>Control plane</h3><p>Routing protocols (RIP/OSPF/EIGRP…) build protocol tables → best routes enter the RIB (by administrative distance) → installed into the FIB.</p></div><div class="mini"><h3>Data plane</h3><p>The FIB is what actually forwards packets. A protocol can know a route that never enters the FIB (higher AD loses).</p></div></div></div></section>';
 h+='<section class="panel"><div class="phead"><div><h2>Compute a table</h2></div></div><div class="body"><div class="filters"><div><label for="ribSrc">Source router</label><select id="ribSrc">'+TOPO.nodes.map(function(n){return '<option>'+n.id+'</option>';}).join('')+'</select></div><div><label for="ribProto">Protocol</label><select id="ribProto"><option value="ospf">OSPF (cost)</option><option value="rip">RIP (hops)</option></select></div></div><div id="ribTbl"></div><div class="notice" style="margin-top:9px"><strong>Administrative distance (illustrative Cisco defaults):</strong> connected 0, static 1, EIGRP 90, OSPF 110, IS-IS 115, RIP 120. Lower wins when multiple protocols offer the same prefix. Vendor-specific.</div></div></section>';
 mainEl.innerHTML=h;
 function d(){var src=$('ribSrc').value,proto=$('ribProto').value;
-if(proto==='ospf'){var r=dijkstra(src);$('ribTbl').innerHTML=Object.keys(r.dist).length?tbl(['Dest','Next hop','Cost','Protocol'],nextHopTable(src,r.prev,r.dist).map(function(x){return [x[0],x[1],x[2],'OSPF (110)'];})):'<div class="empty">Selected source router is disabled in the shared topology.</div>';}
-else{var a=adjList(),dist={},prev={};if(!a[src]){$('ribTbl').innerHTML='<div class="empty">Selected source router is disabled in the shared topology.</div>';return;}
-Object.keys(a).forEach(function(k){dist[k]=Infinity;});dist[src]=0;
+if(!TOPO.nodes.some(function(n){return n.id===src&&n.on;})){$('ribTbl').innerHTML='<div class=\"notice warn\">The selected source router is unavailable. Reset the topology before calculating routes.</div>';return;}
+if(proto==='ospf'){var r=dijkstra(src);$('ribTbl').innerHTML=tbl(['Dest','Next hop','Cost','Protocol'],nextHopTable(src,r.prev,r.dist).map(function(x){return [x[0],x[1],x[2],'OSPF (110)'];}));}
+else{var a=adjList(),dist={},prev={};Object.keys(a).forEach(function(k){dist[k]=Infinity;});dist[src]=0;
 var q=[src];while(q.length){var u=q.shift();a[u].forEach(function(e){if(dist[u]+1<dist[e.to]&&dist[u]+1<=15){dist[e.to]=dist[u]+1;prev[e.to]=u;q.push(e.to);}});}
 $('ribTbl').innerHTML=tbl(['Dest','Next hop','Hops','Protocol'],nextHopTable(src,prev,dist).map(function(x){return [x[0],x[1],x[2]==='∞'?'16 (∞)':x[2],'RIP (120)'];}));}}
 $('ribSrc').addEventListener('change',d);$('ribProto').addEventListener('change',d);d();}
@@ -1233,7 +1223,7 @@ if(!host)return;
 if(tool==='dv')simDV(host,preset);else if(tool==='spf')simSPF(host);else if(tool==='ospf')simOspf(host,preset);
 else if(tool==='arch')simArch(host,preset);else if(tool==='dual')simDual(host);else if(tool==='bfd')simBfd(host);
 else if(tool==='gw')simGw(host,preset);else if(tool==='integrated')simInt(host);}
-const mainEl=$('main');const COPY=new Map();
+const mainEl=$('main');const COPY=new Map();let copyN=0;
 function panel(t,sub,body){return '<section class="panel"><div class="phead"><div><h2>'+esc(t)+'</h2>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div></div><div class="body">'+body+'</div></section>';}
 function tagsFor(id){var c=PROTOCOL_DATA[id];return '<span class="tag '+(STATUS_CLS[c.status]||'')+'">'+esc(c.status)+'</span><span class="tag">'+esc(c.layer)+'</span><span class="tag">'+esc(c.cat)+'</span>'+(c.nw?'<span class="tag hot">NEW</span>':'');}
 function renderLesson(id){
@@ -1243,7 +1233,7 @@ INS.p=c;INS.r={lim:l.bad.join(' '),rel:l.rel};INS.s=null;
 var sec=SEQUENCE_DATA.find(function(s){return s[2].indexOf(id)>=0;});
 var i=ORDER.indexOf(id),next=ORDER[i+1];
 var h='<div class="crumb"><a href="#overview">overview</a> / sequence '+esc(sec[0])+' / '+esc(l.n)+'</div>';
-h+='<div class="head"><div class="eyebrow">PART 10 / 51 · LESSON '+esc(l.n)+' · '+DIFFS[l.diff]+'</div><h1>'+esc(c.name)+'</h1><p>'+esc(c.fn)+' · '+esc(l.kind)+' · ~'+l.min+' min · best use: '+esc(c.best)+'</p><div class="tags">'+tagsFor(id)+'<span class="tag hot">'+DIFFS[l.diff]+'</span></div>';
+h+='<div class="head"><div class="eyebrow">PART 10 / 51 · LESSON '+esc(l.n)+' · '+DIFFS[l.diff-1]+'</div><h1>'+esc(c.name)+'</h1><p>'+esc(c.fn)+' · '+esc(l.kind)+' · ~'+l.min+' min · best use: '+esc(c.best)+'</p><div class="tags">'+tagsFor(id)+'<span class="tag hot">'+DIFFS[l.diff-1]+'</span></div>';
 h+='<div class="headact"><button class="btn'+(state.done.has(id)?' on':'')+'" type="button" id="lzDone">'+(state.done.has(id)?'✓ Completed':'Mark complete')+'</button><button class="btn'+(state.marks.has(id)?' on':'')+'" type="button" id="lzMark">'+(state.marks.has(id)?'★ Bookmarked':'Bookmark')+'</button>'+(next?'<a class="btn primary" href="#lesson/'+next+'">Next: '+esc(PROTOCOL_DATA[next].name)+' →</a>':'<a class="btn primary" href="#lab/integrated">Integrated lab →</a>')+'</div></div>';
 h+=panel('1 · Plain-language explanation','','<p>'+esc(l.one)+'</p>');
 h+=panel('2 · The problem it solves','','<p>'+esc(l.problem)+'</p>');
@@ -1282,7 +1272,7 @@ h+=panel('The central question','','<p><strong>How does a network keep forwardin
 h+=panel('Learning sequences','Six sequences with progress.',SEQUENCE_DATA.map(function(s){var done=s[2].filter(function(id){return state.done.has(id);}).length;return '<div class="mini" style="margin-bottom:8px"><h3>Sequence '+esc(s[0])+' · '+esc(s[1])+' ('+done+'/'+s[2].length+')</h3><p>'+esc(s[3])+'</p><div class="chips" style="margin-top:6px">'+s[2].map(function(id){var isL=!!LESSONS[id];var name=isL?PROTOCOL_DATA[id].name:(ACT_NAME[id]||id);var href=isL?'#lesson/'+id:'#'+id;return '<a class="chip'+(state.done.has(id)?' on':'')+'" href="'+href+'">'+esc(name)+(isL&&PROTOCOL_DATA[id].nw?' ·NEW':'')+(state.done.has(id)?' ✓':'')+'</a>';}).join('')+'</div></div>';}).join(''));
 h+=panel('Laboratories','','<div class="cards">'+[['lab/dv','Distance-vector'],['lab/spf','Dijkstra SPF'],['lab/ospf','OSPF adjacency'],['lab/arch','OSPF vs IS-IS'],['lab/dual','EIGRP DUAL'],['lab/bfd','BFD detection'],['lab/gw','Gateway redundancy'],['lab/integrated','Integrated enterprise']].map(function(t){return '<a class="card" href="#'+t[0]+'"><div class="n">simulator</div><strong>'+esc(t[1])+'</strong></a>';}).join('')+'</div>');
 h+=panel('Explore more','','<div class="ribbon"><a class="chip" href="#fundamentals">Routing fundamentals</a><a class="chip" href="#rib">RIB explorer</a><a class="chip" href="#toolbox">Toolbox</a><a class="chip" href="#industry">Industry</a><a class="chip" href="#evolution">Evolution</a><a class="chip" href="#research">Research lab</a><a class="chip" href="#security">Security</a><a class="chip" href="#trouble">Troubleshooting</a><a class="chip" href="#quiz">Assessment</a><a class="chip" href="#glossary">Glossary</a><a class="chip" href="#refs">References</a></div>');
-h+='<div class="notice good"><strong>Privacy:</strong> no network calls, no analytics, no device access. Progress/preferences/notes are local to this browser only.</div>';
+h+='<div class="notice good"><strong>Privacy:</strong> No external requests or analytics. Progress, preferences and notes stay in this browser. File and clipboard actions run only when you request them.</div>';
 mainEl.innerHTML=h;}
 function renderSequences(){
 var h='<div class="head"><div class="eyebrow">SIX LEARNING SEQUENCES</div><h1>Learning path</h1><p>Each sequence has an objective and progress tracking, local to this browser.</p></div>';
@@ -1323,9 +1313,10 @@ var T=[['1988','RIPv1 (RFC 1058) standardises the Unix routed distance-vector pr
 T.forEach(function(t){h+='<div class="tl"><div class="yr">'+esc(t[0])+'</div><div class="ev">'+esc(t[1])+'</div></div>';});
 h+='</div>';mainEl.innerHTML=h;}
 function renderResearch(){
+resetTopology();
 var h='<div class="head"><div class="eyebrow">RESEARCH LAB</div><h1>Research lab</h1><p>Compare distance-vector and SPF on the SAME shared topology, then run guided experiments.</p></div>';
 h+=panel('Experiment 1 · DV vs SPF','Same topology, two algorithms.','<div class="grid g2"><div><div class="eyebrow">Distance vector</div><div id="rsDV"></div></div><div><div class="eyebrow">Dijkstra SPF</div><div id="rsSPF"></div></div></div>');
-h+=panel('Guided experiments','','<ul class="clean"><li class="good"><strong>E1:</strong> In the DV lab, enable Count-to-infinity, disable a router, step rounds → observe metrics climb toward 16.</li><li class="good"><strong>E2:</strong> In SPF, raise one link cost → watch the shortest-path tree change; compare with DV hop-count choice.</li><li class="good"><strong>E3:</strong> In BFD, sweep the multiplier → detection time scales linearly; compare with OSPF 40 s dead.</li><li class="good"><strong>E4:</strong> In GLBP, change load method → hosts get different virtual MACs; fail an AVF → MAC takeover.</li><li class="good"><strong>E5:</strong> In DUAL, set N2 RD ≥ FD → no feasible successor → failure triggers Query/Reply.</li><li class="good"><strong>E6:</strong> In availability, note the independence assumption; correlated failures break the math.</li></ul>');
+h+=panel('Guided experiments','','<ul class="clean"><li class="good"><strong>E1:</strong> In the DV lab, disable split horizon + poisoning, disable a router, step rounds → observe count-to-infinity to 16.</li><li class="good"><strong>E2:</strong> In SPF, raise one link cost → watch the shortest-path tree change; compare with DV hop-count choice.</li><li class="good"><strong>E3:</strong> In BFD, sweep the multiplier → detection time scales linearly; compare with OSPF 40 s dead.</li><li class="good"><strong>E4:</strong> In GLBP, change load method → hosts get different virtual MACs; fail an AVF → MAC takeover.</li><li class="good"><strong>E5:</strong> In DUAL, set N2 RD ≥ FD → no feasible successor → failure triggers Query/Reply.</li><li class="good"><strong>E6:</strong> In availability, note the independence assumption; correlated failures break the math.</li></ul>');
 mainEl.innerHTML=h;simDV($('rsDV'),'rip');simSPF($('rsSPF'));}
 function renderSecurity(){
 var h='<div class="head"><div class="eyebrow">SECURITY &amp; RELIABILITY</div><h1>Security and operational reliability</h1><p>Encryption, authentication and integrity depend on protocol version, implementation and configuration. A standard is not automatically secure.</p></div>';
@@ -1456,6 +1447,7 @@ mainEl.innerHTML=h;
 mainEl.querySelectorAll('[data-unmark]').forEach(function(b){b.onclick=function(){state.marks.delete(b.dataset.unmark);save();renderBookmarks();};});}
 const LAB_TITLES={dv:'Distance-vector routing',spf:'Dijkstra SPF',ospf:'OSPF adjacency',arch:'OSPF vs IS-IS',dual:'EIGRP DUAL',bfd:'BFD detection',gw:'Gateway redundancy',integrated:'Integrated enterprise'};
 function renderLabPage(which){
+if(which==='dv'||which==='spf')resetTopology();
 var route='lab/'+which;
 var h='<div class="head"><div class="eyebrow">INTERACTIVE LABORATORY · EDUCATIONAL MODEL</div><h1>'+esc(LAB_TITLES[which]||'Laboratory')+'</h1><p>Functioning software models with reset controls. They never access real devices and are not measurements.</p>'+(ACT_NAME[route]?activityBtn(route):'')+'</div><div id="labHost"></div>';
 mainEl.innerHTML=h;renderSimulator(which,$('labHost'));if(ACT_NAME[route])wireActivity(route);}
@@ -1468,16 +1460,22 @@ $('progText').textContent=d+' / '+TOTAL_ITEMS;$('progFill').style.width=pct+'%';
 const WORK=[['overview','Overview'],['sequences','Learning path'],['fundamentals','Routing fundamentals'],['dv','Distance-vector routing'],['ls','Link-state routing'],['adv','Advanced distance vector'],['fail','Failure detection'],['gw','Gateway redundancy'],['lab/integrated','Integrated enterprise lab'],['catalogue','Protocol explorer'],['compare','Comparison matrix'],['rib','Routing table explorer'],['lab/spf','SPF calculator'],['lab/bfd','BFD calculator'],['tool/failover','Gateway failover calculator'],['industry','Industry applications'],['evolution','Protocol evolution'],['research','Research lab'],['glossary','Glossary'],['refs','References']];
 const EXTRA=[['lab/dv','Distance-vector lab'],['lab/ospf','OSPF adjacency lab'],['lab/arch','OSPF vs IS-IS lab'],['lab/dual','EIGRP DUAL lab'],['lab/gw','Gateway redundancy lab'],['toolbox','Engineering toolbox'],['security','Security & reliability'],['trouble','Troubleshooting'],['quiz','Final assessment'],['bookmarks','Bookmarks']];
 function renderNavigation(q){
-q=(q||'').toLowerCase();
-var h='<div class="navgroup"><div class="navhead">Workspace</div>'+WORK.map(function(w){return '<button class="navbtn'+(state.route===w[0]?' on':'')+'" type="button" data-nav="'+w[0]+'"><span>'+esc(w[1])+'</span></button>';}).join('')+'</div>';
-h+='<div class="navgroup"><div class="navhead">More tools</div>'+EXTRA.map(function(w){return '<button class="navbtn'+(state.route===w[0]?' on':'')+'" type="button" data-nav="'+w[0]+'"><span>'+esc(w[1])+'</span>'+(state.done.has(w[0])?'<b class="ok">✓</b>':'')+'</button>';}).join('')+'</div>';
-SEQUENCE_DATA.slice(0,5).forEach(function(s){var ls=s[2].filter(function(id){return !q||(PROTOCOL_DATA[id].name+' '+PROTOCOL_DATA[id].fn+' '+LESSONS[id].one).toLowerCase().indexOf(q)>=0;});
-if(!ls.length)return;
-h+='<div class="navgroup"><div class="navhead">'+esc(s[0])+' · '+esc(s[1])+'</div>'+ls.map(function(id){var d=state.done.has(id),m=state.marks.has(id);
-return '<button class="navbtn'+(state.route==='lesson/'+id?' on':'')+'" type="button" data-nav="lesson/'+id+'"><span>'+esc(LESSONS[id].n)+' '+esc(PROTOCOL_DATA[id].name)+'</span><b class="'+(d?'ok':'')+'">'+(d?'✓':m?'★':(PROTOCOL_DATA[id].nw?'N':''))+'</b></button>';}).join('')+'</div>';});
-$('navHost').innerHTML=h;}
+q=(q||'').toLowerCase().trim();
+function match(item){return !q||(item[1]+' '+item[0]).toLowerCase().indexOf(q)>=0;}
+var work=WORK.filter(match),extra=EXTRA.filter(match);
+var h='';
+if(work.length)h+='<div class="navgroup"><div class="navhead">Workspace</div>'+work.map(function(w){return '<button class="navbtn'+(state.route===w[0]?' on':'')+'" type="button" data-nav="'+esc(w[0])+'"'+(state.route===w[0]?' aria-current="page"':'')+'><span>'+esc(w[1])+'</span></button>';}).join('')+'</div>';
+if(extra.length)h+='<div class="navgroup"><div class="navhead">More tools</div>'+extra.map(function(w){return '<button class="navbtn'+(state.route===w[0]?' on':'')+'" type="button" data-nav="'+esc(w[0])+'"'+(state.route===w[0]?' aria-current="page"':'')+'><span>'+esc(w[1])+'</span>'+(state.done.has(w[0])?'<b class="ok">✓</b>':'')+'</button>';}).join('')+'</div>';
+SEQUENCE_DATA.slice(0,5).forEach(function(group){
+var ids=group[2].filter(function(id){var c=PROTOCOL_DATA[id],l=LESSONS[id];return !q||(c.name+' '+c.fn+' '+c.best+' '+l.one+' '+l.kind).toLowerCase().indexOf(q)>=0;});
+if(!ids.length)return;
+h+='<div class="navgroup"><div class="navhead">'+esc(group[0])+' · '+esc(group[1])+'</div>'+ids.map(function(id){var d=state.done.has(id),m=state.marks.has(id),route='lesson/'+id;return '<button class="navbtn'+(state.route===route?' on':'')+'" type="button" data-nav="'+route+'"'+(state.route===route?' aria-current="page"':'')+'><span>'+esc(LESSONS[id].n)+' '+esc(PROTOCOL_DATA[id].name)+'</span><b class="'+(d?'ok':'')+'">'+(d?'✓':m?'★':(PROTOCOL_DATA[id].nw?'N':''))+'</b></button>';}).join('')+'</div>';
+});
+if(!h)h='<div class="empty">No matching lessons or tools.</div>';
+$('navHost').innerHTML=h;
+}
 function route(){
-runCleanups();
+disposeView();
 var hash=(location.hash||'#overview').slice(1);var parts=hash.split('/');var view=parts[0],arg=parts.slice(1).join('/');
 state.route=hash;save();
 mainEl.innerHTML='';window.scrollTo(0,0);
@@ -1504,11 +1502,13 @@ else renderOverview();
 }catch(err){mainEl.innerHTML='<div class="empty">Render error: '+esc(String(err&&err.message||err))+'</div>';}
 renderNavigation($('searchInput').value);updateProgress();renderInspector();
 document.title='aznur / networking protocols lab — '+(view==='lesson'&&PROTOCOL_DATA[arg]?PROTOCOL_DATA[arg].name:'part 10');
-$('sidebar').classList.remove('open');mainEl.focus({preventScroll:true});}
+setSidebar(false);mainEl.focus({preventScroll:true});}
 mainEl.addEventListener('click',function(e){var c=e.target.closest('[data-copy]');if(c){copyText(COPY.get(c.dataset.copy)||'','Copied');return;}
-if(window.innerWidth<900)$('sidebar').classList.remove('open');});
+if(window.innerWidth<900)setSidebar(false);});
 $('navHost').addEventListener('click',function(e){var b=e.target.closest('[data-nav]');if(b)location.hash=b.dataset.nav;});
-$('menuBtn').onclick=function(){$('sidebar').classList.toggle('open');};
+function setSidebar(open){$('sidebar').classList.toggle('open',!!open);$('sidebarBackdrop').hidden=!open;$('menuBtn').setAttribute('aria-expanded',String(!!open));}
+$('menuBtn').onclick=function(){setSidebar(!$('sidebar').classList.contains('open'));};
+$('sidebarBackdrop').addEventListener('click',function(){setSidebar(false);});
 $('themeSel').addEventListener('change',function(){state.theme=this.value;applyTheme();save();});
 try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',function(){if(state.theme==='system')applyTheme();});}catch(e){}
 $('printBtn').onclick=function(){window.print();};
@@ -1517,20 +1517,20 @@ $('bmBtn').onclick=function(){location.hash='bookmarks';};
 $('ovBtn').onclick=function(){location.hash='overview';};
 $('exportBtn').onclick=function(){download('aznur-igp-progress.json',JSON.stringify({v:1,theme:state.theme,lesson:state.lesson,done:[...state.done],marks:[...state.marks],opened:[...state.opened],quiz:state.quiz,notes:state.notes,ins:state.ins,route:state.route,sim:state.sim},null,1),'application/json');toast('Progress exported');};
 $('importBtn').onclick=function(){$('importFile').click();};
-$('importFile').addEventListener('change',function(e){var f=e.target.files[0];e.target.value='';if(!f)return;
-f.text().then(function(txt){var d=JSON.parse(txt);if(!d||d.v!==1)throw new Error('bad');
-confirmDo('Replace current progress with the imported file?',function(){
-state.theme=['system','light','dark'].includes(d.theme)?d.theme:'system';
-state.lesson=typeof d.lesson==='string'?d.lesson:'rip';
-state.done=new Set((d.done||[]).filter(function(x){return typeof x==='string';}));
-state.marks=new Set((d.marks||[]).filter(function(x){return typeof x==='string';}));
-state.opened=new Set((d.opened||[]).filter(function(x){return typeof x==='string';}));
-state.quiz=d.quiz&&typeof d.quiz==='object'?d.quiz:{};
-state.notes=typeof d.notes==='string'?d.notes.slice(0,60000):'';
-state.ins=['p','s','r','n'].includes(d.ins)?d.ins:'p';
-state.sim=d.sim&&typeof d.sim==='object'?d.sim:{};
-applyTheme();save();location.hash=d.route||'overview';route();toast('Import complete');},'Import');
-}).catch(function(){toast('Import failed: not a valid progress file');});});
+function normalizeProgress(d){
+if(!d||typeof d!=='object'||Array.isArray(d)||d.v!==1)throw new Error('Invalid progress format');
+var validRoutes=new Set(WORK.concat(EXTRA).map(function(x){return x[0];}));
+function keepKnown(arr,allowed,limit){return Array.isArray(arr)?arr.filter(function(x){return typeof x==='string'&&allowed.has(x);}).slice(0,limit):[];}
+var doneAllowed=new Set(ORDER.concat(ACTIVITIES));
+var lessonAllowed=new Set(ORDER);
+var cleanQuiz={};
+if(d.quiz&&typeof d.quiz==='object'&&!Array.isArray(d.quiz)){Object.keys(d.quiz).slice(0,20).forEach(function(scope){if(scope!=='final'&&!lessonAllowed.has(scope))return;var answers=d.quiz[scope];if(!answers||typeof answers!=='object'||Array.isArray(answers))return;var next={};var questions=scope==='final'?FINAL_QUIZ:(LESSONS[scope]?LESSONS[scope].quiz:[]);Object.keys(answers).slice(0,100).forEach(function(k){var idx=Number(k),v=answers[k];if(Number.isInteger(idx)&&idx>=0&&idx<questions.length&&Number.isInteger(v)&&v>=0&&v<questions[idx].o.length)next[idx]=v;});cleanQuiz[scope]=next;});}
+var route=typeof d.route==='string'&&validRoutes.has(d.route)?d.route:(typeof d.route==='string'&&/^lesson\/[a-z0-9]+$/.test(d.route)&&LESSONS[d.route.slice(7)]?d.route:'overview');
+return {theme:['system','light','dark'].includes(d.theme)?d.theme:'system',lesson:typeof d.lesson==='string'&&LESSONS[d.lesson]?d.lesson:'rip',done:keepKnown(d.done,doneAllowed,20),marks:keepKnown(d.marks,lessonAllowed,ORDER.length),opened:keepKnown(d.opened,lessonAllowed,ORDER.length),quiz:cleanQuiz,notes:typeof d.notes==='string'?d.notes.slice(0,60000):'',ins:['p','s','r','n'].includes(d.ins)?d.ins:'p',route:route,sim:{}};
+}
+function applyProgress(d){state.theme=d.theme;state.lesson=d.lesson;state.done=new Set(d.done);state.marks=new Set(d.marks);state.opened=new Set(d.opened);state.quiz=d.quiz;state.notes=d.notes;state.ins=d.ins;state.route=d.route;state.sim=d.sim||{};}
+$('importFile').addEventListener('change',function(e){var f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>1024*1024){toast('Import failed: file exceeds 1 MB');return;}
+f.text().then(function(txt){var d=normalizeProgress(JSON.parse(txt));confirmDo('Replace current progress with the imported file?',function(){applyProgress(d);applyTheme();save();location.hash=d.route;route();toast('Import complete');},'Import');}).catch(function(){toast('Import failed: not a valid progress file');});});
 $('resetBtn').onclick=function(){confirmDo('Erase all local progress, bookmarks, quiz results and notes? Export first if you want a backup.',function(){
 state.done.clear();state.marks.clear();state.opened.clear();state.quiz={};state.notes='';state.lesson='rip';state.route='overview';state.sim={};
 try{localStorage.removeItem(KEY);}catch(e){}save();location.hash='overview';route();toast('Reset complete');},'Erase');};
@@ -1541,12 +1541,12 @@ document.addEventListener('keydown',function(e){
 if(!$('modalBg').hidden){if(e.key==='Escape')closeModal();return;}
 var tag=(e.target.tagName||'').toUpperCase();if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
 if(e.key==='/'){e.preventDefault();$('searchInput').focus();}
-else if(e.key==='Escape')$('sidebar').classList.remove('open');});
+else if(e.key==='Escape')setSidebar(false);});
 window.addEventListener('hashchange',route);
 /* init */
 load();applyTheme();
 $('insTabs').querySelectorAll('.btn').forEach(function(x){x.classList.toggle('on',x.dataset.ins===state.ins);});
-if(!storeOK)$('storeNote').textContent='Storage unavailable — progress lives in memory for this session only. Use Export to keep it.';
+if(!storeOK)$('storeNote').textContent='Browser storage is unavailable. Progress stays in memory for this session; use Export to keep a backup.';
 if(!location.hash)location.hash=state.route||'overview';else route();
 renderInspector();
 })();
